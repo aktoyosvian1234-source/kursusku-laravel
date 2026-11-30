@@ -11,6 +11,16 @@ use Illuminate\Validation\ValidationException;
 
 class EnrollmentController extends Controller
 {
+    // Menampilkan laporan seluruh pendaftaran
+    public function index()
+    {
+        $enrollments = Enrollment::with(['participant', 'course'])
+            ->latest()
+            ->get();
+
+        return view('enrollments.index', compact('enrollments'));
+    }
+
     // Menampilkan formulir pendaftaran
     public function create()
     {
@@ -51,6 +61,7 @@ class EnrollmentController extends Controller
                 ]
             );
 
+            // Memeriksa pendaftaran duplikat
             $alreadyRegistered = Enrollment::where(
                 'participant_id',
                 $participant->id
@@ -62,6 +73,7 @@ class EnrollmentController extends Controller
                 ]);
             }
 
+            // Menghitung kursi yang sudah digunakan
             $usedSeats = Enrollment::where('course_id', $course->id)
                 ->whereIn('status', ['pending', 'confirmed'])
                 ->count();
@@ -72,6 +84,7 @@ class EnrollmentController extends Controller
                 ]);
             }
 
+            // Menyimpan data enrollment
             Enrollment::create([
                 'participant_id' => $participant->id,
                 'course_id' => $course->id,
@@ -82,7 +95,10 @@ class EnrollmentController extends Controller
 
         return redirect()
             ->route('enrollments.create')
-            ->with('success', 'Pendaftaran berhasil disimpan. Status pendaftaran: pending.');
+            ->with(
+                'success',
+                'Pendaftaran berhasil disimpan. Status pendaftaran: pending.'
+            );
     }
 
     // Mengecek ketersediaan kursi kursus

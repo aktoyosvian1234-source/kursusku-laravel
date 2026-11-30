@@ -22,3 +22,6 @@ Route::post('/pendaftaran/preview', [EnrollmentController::class, 'store'])
 // Mengecek ketersediaan kursi
 Route::get('/courses/{course}/availability', [EnrollmentController::class, 'availability'])
     ->name('courses.availability');
+
+Route::get('/enrollments', [EnrollmentController::class, 'index'])
+    ->name('enrollments.index');
