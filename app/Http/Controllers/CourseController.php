@@ -5,23 +5,59 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreCourseRequest;
 use App\Http\Requests\UpdateCourseRequest;
 use App\Models\Course;
-
+use Illuminate\Http\Request;
 
 class CourseController extends Controller
 {
-    /** READ (daftar) */
-    public function index()
+    /** READ (daftar, pencarian, filter, pagination) */
+    public function index(Request $request)
     {
-        $courses = Course::latest()->get();
+        // Mengambil kata kunci pencarian
+        $q = trim($request->query('q', ''));
 
+        // Mengambil filter status
+        $status = $request->query('status');
+
+        // Membatasi pilihan status yang diperbolehkan
+        if (!in_array($status, ['open', 'closed', 'draft'])) {
+            $status = null;
+        }
+
+        // Membuat query data kursus
+        $query = Course::query();
+
+        // Pencarian berdasarkan kode atau nama kursus
+        if ($q !== '') {
+            $query->where(function ($search) use ($q) {
+                $search->where('code', 'like', "%{$q}%")
+                       ->orWhere('name', 'like', "%{$q}%");
+            });
+        }
+
+        // Filter berdasarkan status
+        if ($status !== null) {
+            $query->where('status', $status);
+        }
+
+        // Pagination 10 data setiap halaman
+        $courses = $query->latest()
+                         ->paginate(10)
+                         ->withQueryString();
+
+        // Statistik seluruh data kursus
         $stats = [
-            'total'  => $courses->count(),
-            'open'   => $courses->where('status', 'open')->count(),
-            'draft'  => $courses->where('status', 'draft')->count(),
-            'closed' => $courses->where('status', 'closed')->count(),
+            'total'  => Course::count(),
+            'open'   => Course::where('status', 'open')->count(),
+            'draft'  => Course::where('status', 'draft')->count(),
+            'closed' => Course::where('status', 'closed')->count(),
         ];
 
-        return view('courses.index', compact('courses', 'stats'));
+        return view('courses.index', compact(
+            'courses',
+            'stats',
+            'q',
+            'status'
+        ));
     }
 
     /** CREATE (form) */
@@ -30,7 +66,7 @@ class CourseController extends Controller
         return view('courses.create');
     }
 
-    /** CREATE (simpan). Data sudah lolos StoreCourseRequest. */
+    /** CREATE (simpan) */
     public function store(StoreCourseRequest $request)
     {
         Course::create($request->validated());
@@ -39,7 +75,7 @@ class CourseController extends Controller
             ->with('success', 'Kursus berhasil ditambahkan.');
     }
 
-    /** READ (detail). Route model binding: {course} otomatis menjadi objek Course. */
+    /** READ (detail) */
     public function show(Course $course)
     {
         return view('courses.show', compact('course'));
@@ -51,7 +87,7 @@ class CourseController extends Controller
         return view('courses.edit', compact('course'));
     }
 
-    /** UPDATE (simpan). Data sudah lolos UpdateCourseRequest. */
+    /** UPDATE (simpan) */
     public function update(UpdateCourseRequest $request, Course $course)
     {
         $course->update($request->validated());
