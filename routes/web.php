@@ -7,6 +7,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ParticipantController;
+use App\Http\Controllers\Admin\UserManagementController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -17,7 +18,8 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [HomeController::class, 'index'])
     ->name('home');
 
-Route::resource('courses', CourseController::class);
+Route::resource('courses', CourseController::class)
+    ->only(['index', 'show']);
 
 Route::get('/pendaftaran', [EnrollmentController::class, 'create'])
     ->name('enrollments.create');
@@ -28,9 +30,8 @@ Route::post('/pendaftaran/preview', [EnrollmentController::class, 'store'])
 Route::get('/courses/{course}/availability', [EnrollmentController::class, 'availability'])
     ->name('courses.availability');
 
-Route::get('/enrollments', [EnrollmentController::class, 'index'])
-    ->name('enrollments.index');
 
+    
 
 // ==========================================
 // AUTENTIKASI DAN LUPA PASSWORD
@@ -73,6 +74,9 @@ Route::middleware('auth')->group(function () {
     Route::put('/profile', [AuthController::class, 'updateProfile'])
         ->name('profile.update');
 
+    Route::delete('/profile/photo', [AuthController::class, 'deletePhoto'])
+        ->name('profile.photo.delete');
+
     Route::get('/profile/change-password', [AuthController::class, 'changePassword'])
         ->name('profile.password');
 
@@ -85,7 +89,34 @@ Route::middleware('auth')->group(function () {
 
 
 // ==========================================
-// ADMIN DASHBOARD DAN MANAJEMEN PESERTA
+// CRUD KURSUS ADMIN DAN OPERATOR
+// ==========================================
+
+Route::middleware(['auth', 'staff'])->group(function () {
+
+    Route::resource('courses', CourseController::class)
+        ->only([
+            'create',
+            'store',
+            'edit',
+            'update'
+        ]);
+});
+
+
+// ==========================================
+// HAPUS KURSUS KHUSUS ADMIN
+// ==========================================
+
+Route::middleware(['auth', 'admin'])->group(function () {
+
+    Route::delete('/courses/{course}', [CourseController::class, 'destroy'])
+        ->name('courses.destroy');
+});
+
+
+// ==========================================
+// DASHBOARD DAN MANAJEMEN ADMIN
 // ==========================================
 
 Route::middleware(['auth', 'admin'])
@@ -93,7 +124,7 @@ Route::middleware(['auth', 'admin'])
     ->name('admin.')
     ->group(function () {
 
-        // Dashboard
+
         Route::get('/dashboard', [DashboardController::class, 'index'])
             ->name('dashboard');
 
@@ -101,7 +132,45 @@ Route::middleware(['auth', 'admin'])
         Route::get('/participants', [ParticipantController::class, 'index'])
             ->name('participants.index');
 
-        // Detail Peserta
+
         Route::get('/participants/{participant}', [ParticipantController::class, 'show'])
             ->name('participants.show');
+
+        // Manajemen Akun
+        Route::resource('users', UserManagementController::class)
+            ->only([
+                'index',
+                'show',
+                'edit',
+                'update',
+                'destroy'
+            ]);
+    });
+
+
+// ==========================================
+// DASHBOARD OPERATOR
+// ==========================================
+
+Route::middleware(['auth', 'staff'])
+    ->prefix('operator')
+    ->name('operator.')
+    ->group(function () {
+
+        Route::get('/dashboard', [DashboardController::class, 'index'])
+            ->name('dashboard');
+    });
+
+
+// ==========================================
+// DATA PENDAFTARAN ADMIN DAN OPERATOR
+// ==========================================
+
+Route::middleware(['auth', 'staff'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+
+        Route::get('/enrollments', [EnrollmentController::class, 'index'])
+            ->name('enrollments.index');
     });

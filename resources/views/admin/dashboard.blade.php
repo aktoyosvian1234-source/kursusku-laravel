@@ -294,12 +294,14 @@
 {{-- Sambutan --}}
 <div class="dash-welcome">
     <h2>Selamat Datang, {{ auth()->user()->name }}!</h2>
+
     <p>
         Kelola aktivitas KursusKu dengan lebih mudah melalui
         halaman administrasi ini.
     </p>
+
     <span class="dash-date">
-        ◷ {{ now()->translatedFormat('l, d F Y') }}
+        &#128197; {{ now()->translatedFormat('l, d F Y') }}
     </span>
 </div>
 
@@ -310,11 +312,13 @@
         <div class="dash-stat">
             <div class="dash-stat-top">
                 <span class="dash-stat-label">Total Kursus</span>
-                <div class="dash-stat-icon icon-teal">▤</div>
+                <div class="dash-stat-icon icon-teal">&#128218;</div>
             </div>
+
             <div class="dash-stat-value">
                 {{ number_format($stats['total_courses']) }}
             </div>
+
             <div class="dash-stat-note">Seluruh kursus terdaftar</div>
         </div>
     </div>
@@ -323,11 +327,13 @@
         <div class="dash-stat">
             <div class="dash-stat-top">
                 <span class="dash-stat-label">Total Peserta</span>
-                <div class="dash-stat-icon icon-gold">♙</div>
+                <div class="dash-stat-icon icon-gold">&#128100;</div>
             </div>
+
             <div class="dash-stat-value">
                 {{ number_format($stats['total_participants']) }}
             </div>
+
             <div class="dash-stat-note">Peserta dalam sistem</div>
         </div>
     </div>
@@ -336,11 +342,13 @@
         <div class="dash-stat">
             <div class="dash-stat-top">
                 <span class="dash-stat-label">Total Pendaftaran</span>
-                <div class="dash-stat-icon icon-blue">▣</div>
+                <div class="dash-stat-icon icon-blue">&#128221;</div>
             </div>
+
             <div class="dash-stat-value">
                 {{ number_format($stats['total_enrollments']) }}
             </div>
+
             <div class="dash-stat-note">Seluruh transaksi pendaftaran</div>
         </div>
     </div>
@@ -349,11 +357,13 @@
         <div class="dash-stat">
             <div class="dash-stat-top">
                 <span class="dash-stat-label">Menunggu Konfirmasi</span>
-                <div class="dash-stat-icon icon-orange">◷</div>
+                <div class="dash-stat-icon icon-orange">&#9203;</div>
             </div>
+
             <div class="dash-stat-value">
                 {{ number_format($stats['pending_enrollments']) }}
             </div>
+
             <div class="dash-stat-note">Pendaftaran berstatus pending</div>
         </div>
     </div>
@@ -365,15 +375,18 @@
 
     <div class="col-lg-8">
         <div class="dash-panel">
+
             <div class="d-flex justify-content-between align-items-start">
                 <div>
                     <div class="dash-panel-title">
                         Statistik Pendaftaran
                     </div>
+
                     <div class="dash-panel-subtitle">
                         Aktivitas pendaftaran selama enam bulan terakhir
                     </div>
                 </div>
+
                 <span class="badge rounded-pill"
                     style="background:#ccfbf1;color:#0f766e;font-size:10px;">
                     6 Bulan
@@ -388,7 +401,9 @@
             @endphp
 
             <div class="dash-chart">
+
                 @foreach ($monthlyRegistrations as $item)
+
                     @php
                         $barHeight = $item['total'] > 0
                             ? max(8, ($item['total'] / $maxMonthly) * 145)
@@ -396,35 +411,45 @@
                     @endphp
 
                     <div class="dash-chart-item">
+
                         <div class="dash-chart-value">
                             {{ $item['total'] }}
                         </div>
+
                         <div class="dash-chart-bar"
                             style="height: {{ $barHeight }}px;">
                         </div>
+
                         <div class="dash-chart-label">
                             {{ $item['month'] }}
                         </div>
+
                     </div>
+
                 @endforeach
+
             </div>
         </div>
     </div>
 
     <div class="col-lg-4">
         <div class="dash-panel">
+
             <div class="dash-panel-title">Status Kursus</div>
+
             <div class="dash-panel-subtitle">
                 Ringkasan kondisi seluruh kursus
             </div>
 
             <div class="mt-3">
+
                 <div class="dash-status-row">
                     <span class="dash-status-name">
                         <span class="dash-dot"
                             style="background:#14b8a6;"></span>
                         Pendaftaran Dibuka
                     </span>
+
                     <span class="dash-status-count">
                         {{ $courseStats['open'] }}
                     </span>
@@ -436,6 +461,7 @@
                             style="background:#fbbf24;"></span>
                         Draft
                     </span>
+
                     <span class="dash-status-count">
                         {{ $courseStats['draft'] }}
                     </span>
@@ -447,6 +473,7 @@
                             style="background:#94a3b8;"></span>
                         Ditutup
                     </span>
+
                     <span class="dash-status-count">
                         {{ $courseStats['closed'] }}
                     </span>
@@ -458,10 +485,12 @@
                             style="background:#0b2f2c;"></span>
                         Administrator
                     </span>
+
                     <span class="dash-status-count">
                         {{ $stats['total_admins'] }}
                     </span>
                 </div>
+
             </div>
         </div>
     </div>
@@ -470,21 +499,29 @@
 
 {{-- Pendaftaran terbaru --}}
 <div class="dash-panel">
+
     <div class="d-flex justify-content-between align-items-center mb-3">
+
         <div>
             <div class="dash-panel-title">Pendaftaran Terbaru</div>
+
             <div class="dash-panel-subtitle">
                 Lima aktivitas pendaftaran terakhir
             </div>
         </div>
 
-        <a href="{{ route('enrollments.index') }}" class="dash-link">
-            Lihat Semua →
+        {{-- Route diperbaiki: menuju halaman pendaftaran admin --}}
+        <a href="{{ route('admin.enrollments.index') }}"
+           class="dash-link">
+            Lihat Semua &rarr;
         </a>
+
     </div>
 
     <div class="table-responsive">
+
         <table class="table dash-table">
+
             <thead>
                 <tr>
                     <th>Peserta</th>
@@ -495,44 +532,63 @@
             </thead>
 
             <tbody>
+
                 @forelse ($latestEnrollments as $enrollment)
+
                     <tr>
+
                         <td>
                             <div class="dash-participant">
                                 {{ $enrollment->participant }}
                             </div>
+
                             <div class="dash-email">
                                 {{ $enrollment->email }}
                             </div>
                         </td>
 
-                        <td>{{ $enrollment->course }}</td>
+                        <td>
+                            {{ $enrollment->course }}
+                        </td>
 
                         <td>
                             {{ \Carbon\Carbon::parse($enrollment->enrolled_at)->format('d M Y') }}
                         </td>
 
                         <td>
+
                             @if ($enrollment->status === 'confirmed')
+
                                 <span class="dash-badge badge-confirmed">
                                     Terkonfirmasi
                                 </span>
+
                             @else
+
                                 <span class="dash-badge badge-pending">
                                     Menunggu
                                 </span>
+
                             @endif
+
                         </td>
+
                     </tr>
+
                 @empty
+
                     <tr>
                         <td colspan="4" class="dash-empty">
                             Belum ada data pendaftaran.
                         </td>
                     </tr>
+
                 @endforelse
+
             </tbody>
+
         </table>
+
     </div>
 </div>
 

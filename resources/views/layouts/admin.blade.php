@@ -6,13 +6,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>@yield('title', 'Admin Dashboard | KursusKu')</title>
+    <title>@yield('title', 'Dashboard | KursusKu')</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+    @php
+        $isAdmin = auth()->check() && auth()->user()->role === 'admin';
+
+        $dashboardRoute = $isAdmin
+            ? route('admin.dashboard')
+            : route('operator.dashboard');
+
+        $roleLabel = $isAdmin ? 'Administrator' : 'Operator';
+    @endphp
 
     <style>
         .admin-shell {
@@ -124,6 +134,31 @@
             border-top: 1px solid rgba(255,255,255,.12);
         }
 
+        /* Tombol Kembali ke Website dan Logout */
+        .admin-sidebar-bottom .admin-website-btn,
+        .admin-sidebar-bottom .admin-logout-btn {
+            display: block;
+            width: 100%;
+            background: #fbbf24;
+            color: #173b35 !important;
+            border: none;
+            border-radius: 10px;
+            padding: 11px 14px;
+            font-size: 13px;
+            font-weight: 800;
+            text-align: left;
+            text-decoration: none;
+            transition: .2s ease;
+            cursor: pointer;
+        }
+
+        .admin-sidebar-bottom .admin-website-btn:hover,
+        .admin-sidebar-bottom .admin-logout-btn:hover {
+            background: #fcd34d;
+            color: #173b35 !important;
+            transform: translateY(-2px);
+        }
+
         .admin-main {
             min-width: 0;
             flex: 1;
@@ -228,64 +263,76 @@
             <div class="admin-brand-icon">K</div>
             <div>
                 <h4>KursusKu</h4>
-                <small>ADMINISTRATION</small>
+                <small>MANAGEMENT PANEL</small>
             </div>
         </div>
 
         <div class="admin-menu-label">MENU UTAMA</div>
 
         <nav class="admin-nav">
-            <a href="{{ route('admin.dashboard') }}"
-               class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
+
+            <a href="{{ $dashboardRoute }}"
+               class="{{ request()->routeIs('admin.dashboard', 'operator.dashboard') ? 'active' : '' }}">
                 <span class="nav-icon">▦</span>
                 Dashboard
             </a>
 
-            <a href="{{ url('/courses') }}">
+            <a href="{{ route('courses.index') }}"
+               class="{{ request()->routeIs('courses.*') ? 'active' : '' }}">
                 <span class="nav-icon">▤</span>
                 Kelola Kursus
             </a>
 
-            <a href="{{ url('/pendaftaran') }}">
+            <a href="{{ route('admin.enrollments.index') }}"
+               class="{{ request()->routeIs('admin.enrollments.*') ? 'active' : '' }}">
                 <span class="nav-icon">♧</span>
                 Data Pendaftaran
             </a>
 
-            <a href="#">
-                <span class="nav-icon">♙</span>
-                Data Peserta
-            </a>
+            @if ($isAdmin)
+                <a href="{{ route('admin.participants.index') }}"
+                   class="{{ request()->routeIs('admin.participants.*') ? 'active' : '' }}">
+                    <span class="nav-icon">♙</span>
+                    Data Peserta
+                </a>
+            @endif
+
         </nav>
 
         <div class="admin-menu-label">PENGATURAN</div>
 
         <nav class="admin-nav">
-            <a href="#">
-                <span class="nav-icon">⚙</span>
-                Pengguna Admin
-            </a>
 
-            <a href="{{ route('profile') }}">
+            @if ($isAdmin)
+                <a href="{{ route('admin.users.index') }}"
+                   class="{{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
+                    <span class="nav-icon">👥</span>
+                    Manajemen Akun
+                </a>
+            @endif
+
+            <a href="{{ route('profile') }}"
+               class="{{ request()->routeIs('profile', 'profile.edit') ? 'active' : '' }}">
                 <span class="nav-icon">◉</span>
                 Profil Saya
             </a>
+
         </nav>
 
         <div class="admin-sidebar-bottom">
-            <a href="{{ url('/') }}" class="admin-nav">
-                <span style="color:rgba(255,255,255,.75);font-size:13px;">
-                    ← Kembali ke Website
-                </span>
+
+            <a href="{{ url('/') }}" class="admin-website-btn">
+                ← &nbsp; Kembali ke Website
             </a>
 
             <form action="{{ route('logout') }}" method="POST" class="mt-3">
                 @csrf
-                <button type="submit"
-                    class="btn w-100 text-start text-white"
-                    style="background:rgba(255,255,255,.10);font-size:13px;">
+
+                <button type="submit" class="admin-logout-btn">
                     ⇥ &nbsp; Logout
                 </button>
             </form>
+
         </div>
 
     </aside>
@@ -295,29 +342,40 @@
     <main class="admin-main">
 
         <header class="admin-topbar">
+
             <div class="d-flex align-items-center gap-3">
-                <button class="admin-mobile-toggle" id="adminToggle"
-                    type="button" aria-label="Buka navigasi">
+
+                <button class="admin-mobile-toggle"
+                    id="adminToggle"
+                    type="button"
+                    aria-label="Buka navigasi">
                     ☰
                 </button>
 
                 <div class="admin-topbar-title">
                     @yield('page-heading', 'Dashboard Overview')
                 </div>
+
             </div>
 
             <div class="admin-user">
+
                 <div class="text-end d-none d-sm-block">
                     <div class="fw-bold small">
                         {{ auth()->user()->name }}
                     </div>
-                    <small class="text-muted">Administrator</small>
+
+                    <small class="text-muted">
+                        {{ $roleLabel }}
+                    </small>
                 </div>
 
                 <div class="admin-avatar">
                     {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
                 </div>
+
             </div>
+
         </header>
 
         <section class="admin-content">
@@ -325,8 +383,11 @@
             @if (session('success'))
                 <div class="alert alert-success alert-dismissible fade show">
                     {{ session('success') }}
-                    <button type="button" class="btn-close"
-                        data-bs-dismiss="alert"></button>
+
+                    <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert">
+                    </button>
                 </div>
             @endif
 
@@ -335,6 +396,7 @@
         </section>
 
     </main>
+
 </div>
 
 <script>

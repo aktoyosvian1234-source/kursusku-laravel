@@ -37,7 +37,8 @@
                     @endif
 
                     <form method="POST"
-                          action="{{ route('enrollments.preview') }}">
+                          action="{{ route('enrollments.preview') }}"
+                          enctype="multipart/form-data">
                         @csrf
 
                         {{-- Nama peserta --}}
@@ -130,6 +131,29 @@
                                    required>
 
                             @error('phone')
+                                <div class="invalid-feedback">
+                                    {{ $message }}
+                                </div>
+                            @enderror
+                        </div>
+
+                        {{-- Foto peserta --}}
+                        <div class="mb-3">
+                            <label for="photo" class="form-label">
+                                Foto Peserta
+                            </label>
+
+                            <input type="file"
+                                   id="photo"
+                                   name="photo"
+                                   accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                                   class="form-control @error('photo') is-invalid @enderror">
+
+                            <small class="text-muted">
+                                Format JPG, JPEG, atau PNG. Maksimal 2 MB.
+                            </small>
+
+                            @error('photo')
                                 <div class="invalid-feedback">
                                     {{ $message }}
                                 </div>

@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class AuthController extends Controller
@@ -33,9 +34,13 @@ class AuthController extends Controller
         )) {
             $request->session()->regenerate();
 
-            // Mengarahkan pengguna berdasarkan role
+
             if (Auth::user()->role === 'admin') {
                 return redirect()->route('admin.dashboard');
+            }
+
+            if (Auth::user()->role === 'operator') {
+                return redirect()->route('operator.dashboard');
             }
 
             return redirect()->route('profile');
@@ -48,11 +53,11 @@ class AuthController extends Controller
             ->onlyInput('email');
     }
 
-    // Menampilkan halaman profil dan riwayat kursus
+    // Menampilkan profil akun yang sedang login
     public function profile()
     {
-        $user = Auth::user();
-
+     
+    $user = Auth::user();
         $participant = $user->participant;
 
         $enrollments = $participant
@@ -77,12 +82,10 @@ class AuthController extends Controller
         ));
     }
 
-    // Menampilkan formulir edit profil
+    // Menampilkan formulir edit profil sendiri
     public function editProfile()
     {
-        if (Auth::user()->role !== 'user') {
-            abort(403, 'Administrator tidak dapat mengubah profil peserta.');
-        }
+        
 
         $user = Auth::user();
         $participant = $user->participant;
@@ -93,12 +96,10 @@ class AuthController extends Controller
         ));
     }
 
-    // Memproses perubahan profil
+    // Memproses perubahan profil sendiri
     public function updateProfile(Request $request)
     {
-        if (Auth::user()->role !== 'user') {
-            abort(403, 'Administrator tidak dapat mengubah profil peserta.');
-        }
+
 
         $user = Auth::user();
         $participant = $user->participant;
@@ -116,6 +117,13 @@ class AuthController extends Controller
             ],
 
             'phone' => ['required', 'string', 'max:20'],
+
+            'photo' => [
+                'nullable',
+                'image',
+                'mimes:jpg,jpeg,png',
+                'max:2048',
+            ],
         ], [
             'name.required' => 'Nama lengkap wajib diisi.',
             'name.min' => 'Nama minimal terdiri dari 3 karakter.',
@@ -123,35 +131,82 @@ class AuthController extends Controller
             'email.email' => 'Format email tidak valid.',
             'email.unique' => 'Email sudah digunakan oleh akun lain.',
             'phone.required' => 'Nomor HP wajib diisi.',
+            'photo.image' => 'File harus berupa gambar.',
+            'photo.mimes' => 'Foto harus berformat JPG, JPEG, atau PNG.',
+            'photo.max' => 'Ukuran foto maksimal 2 MB.',
         ]);
 
-        DB::transaction(function () use ($validated, $user) {
+        $photo = $request->file('photo');
+        $newPhotoPath = null;
+        $oldPhotoPath = null;
 
-            $currentUser = User::whereKey($user->id)
-                ->lockForUpdate()
-                ->firstOrFail();
+        try {
+            DB::transaction(function () use (
+                $validated,
+                $user,
+                $photo,
+                &$newPhotoPath,
+                &$oldPhotoPath
+            ) {
+                $currentUser = User::whereKey($user->id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
 
-            $currentUser->name = $validated['name'];
-            $currentUser->email = $validated['email'];
-            $currentUser->save();
+                $currentUser->name = $validated['name'];
+                $currentUser->email = $validated['email'];
+                $currentUser->save();
 
-            $participant = Participant::where(
-                'user_id',
-                $currentUser->id
-            )
-                ->lockForUpdate()
-                ->first();
+                $participant = Participant::where(
+                    'user_id',
+                    $currentUser->id
+                )
+                    ->lockForUpdate()
+                    ->first();
 
-            if (!$participant) {
-                $participant = new Participant();
-                $participant->user_id = $currentUser->id;
+                if (!$participant) {
+                    $participant = new Participant();
+                    $participant->user_id = $currentUser->id;
+                }
+
+                $participant->name = $validated['name'];
+                $participant->email = $validated['email'];
+                $participant->phone = $validated['phone'];
+
+                if ($photo) {
+                    $oldPhotoPath = $participant->photo;
+
+                    $newPhotoPath = $photo->store(
+                        'participants',
+                        'public'
+                    );
+
+                    if (!$newPhotoPath) {
+                        throw new \RuntimeException(
+                            'Foto gagal disimpan.'
+                        );
+                    }
+
+                    $participant->photo = $newPhotoPath;
+                }
+
+                $participant->save();
+            });
+        } catch (\Throwable $exception) {
+            if ($newPhotoPath) {
+                Storage::disk('public')->delete($newPhotoPath);
             }
 
-            $participant->name = $validated['name'];
-            $participant->email = $validated['email'];
-            $participant->phone = $validated['phone'];
-            $participant->save();
-        });
+            throw $exception;
+        }
+
+        // Hapus foto lama setelah perubahan berhasil
+        if (
+            $newPhotoPath &&
+            $oldPhotoPath &&
+            $oldPhotoPath !== $newPhotoPath
+        ) {
+            Storage::disk('public')->delete($oldPhotoPath);
+        }
 
         Auth::user()->refresh();
 
@@ -160,22 +215,51 @@ class AuthController extends Controller
             ->with('success', 'Profil berhasil diperbarui.');
     }
 
-    // Menampilkan halaman Ganti Password
+    // Menghapus foto profil sendiri
+    public function deletePhoto()
+    {
+        $user = Auth::user();
+        $photoPath = null;
+
+        DB::transaction(function () use ($user, &$photoPath) {
+            $participant = Participant::where(
+                'user_id',
+                $user->id
+            )
+                ->lockForUpdate()
+                ->first();
+
+            if (!$participant || !$participant->photo) {
+                return;
+            }
+
+            $photoPath = $participant->photo;
+
+            $participant->photo = null;
+            $participant->save();
+        });
+
+        if ($photoPath) {
+            Storage::disk('public')->delete($photoPath);
+        }
+
+        return redirect()
+            ->route('profile.edit')
+            ->with('success', 'Foto profil berhasil dihapus.');
+    }
+
+    // Menampilkan halaman ganti password sendiri
     public function changePassword()
     {
-        if (Auth::user()->role !== 'user') {
-            abort(403, 'Administrator tidak dapat mengubah password peserta.');
-        }
+
 
         return view('profile-change-password');
     }
 
-    // Memproses perubahan password
+    // Memproses perubahan password sendiri
     public function updatePassword(Request $request)
     {
-        if (Auth::user()->role !== 'user') {
-            abort(403, 'Administrator tidak dapat mengubah password peserta.');
-        }
+
 
         $validated = $request->validate([
             'current_password' => [
