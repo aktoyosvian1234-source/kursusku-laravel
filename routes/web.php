@@ -31,8 +31,6 @@ Route::get('/courses/{course}/availability', [EnrollmentController::class, 'avai
     ->name('courses.availability');
 
 
-    
-
 // ==========================================
 // AUTENTIKASI DAN LUPA PASSWORD
 // ==========================================
@@ -163,7 +161,8 @@ Route::middleware(['auth', 'staff'])
 
 
 // ==========================================
-// DATA PENDAFTARAN ADMIN DAN OPERATOR
+// DATA PENDAFTARAN DAN TAMBAH ENROLLMENT
+// ADMIN DAN OPERATOR
 // ==========================================
 
 Route::middleware(['auth', 'staff'])
@@ -171,6 +170,15 @@ Route::middleware(['auth', 'staff'])
     ->name('admin.')
     ->group(function () {
 
+        // Daftar enrollment
         Route::get('/enrollments', [EnrollmentController::class, 'index'])
             ->name('enrollments.index');
+
+        // Form tambah enrollment
+        Route::get('/enrollments/create', [EnrollmentController::class, 'adminCreate'])
+            ->name('enrollments.create');
+
+        // Proses menyimpan enrollment
+        Route::post('/enrollments', [EnrollmentController::class, 'adminStore'])
+            ->name('enrollments.store');
     });

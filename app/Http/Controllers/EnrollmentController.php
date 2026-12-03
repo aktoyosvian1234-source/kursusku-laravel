@@ -24,7 +24,168 @@ class EnrollmentController extends Controller
         return view('enrollments.index', compact('enrollments'));
     }
 
-    // Menampilkan formulir pendaftaran
+    // Form tambah enrollment khusus Admin dan Operator
+    public function adminCreate()
+    {
+        $courses = Course::where('status', 'open')
+            ->orderBy('name')
+            ->get();
+
+        return view('enrollments.admin-create', compact('courses'));
+    }
+
+    // Menyimpan enrollment dari dashboard Admin dan Operator
+    public function adminStore(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'min:3', 'max:150'],
+            'email' => ['required', 'email', 'max:150'],
+            'phone' => ['required', 'string', 'max:20'],
+            'course_id' => ['required', 'integer', 'exists:courses,id'],
+            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
+        ]);
+
+        $newPhotoPath = null;
+        $oldPhotoPath = null;
+
+        try {
+            DB::transaction(function () use (
+                $validated,
+                $request,
+                &$newPhotoPath,
+                &$oldPhotoPath
+            ) {
+                // Mengunci dan memeriksa kursus
+                $course = Course::whereKey($validated['course_id'])
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                if ($course->status !== 'open') {
+                    throw ValidationException::withMessages([
+                        'course_id' => 'Kursus belum dibuka untuk pendaftaran.',
+                    ]);
+                }
+
+                // Memeriksa akun berdasarkan email
+                $user = User::where('email', $validated['email'])
+                    ->lockForUpdate()
+                    ->first();
+
+                if ($user && $user->role !== 'user') {
+                    throw ValidationException::withMessages([
+                        'email' => 'Email tersebut digunakan oleh akun petugas.',
+                    ]);
+                }
+
+                // Mencari data peserta berdasarkan email
+                $participant = Participant::where(
+                    'email',
+                    $validated['email']
+                )
+                    ->lockForUpdate()
+                    ->first();
+
+                if (!$participant) {
+                    $participant = new Participant();
+                }
+
+                // Menghubungkan akun peserta jika tersedia
+                if ($user) {
+                    if (
+                        $participant->user_id !== null &&
+                        (int) $participant->user_id !== (int) $user->id
+                    ) {
+                        throw ValidationException::withMessages([
+                            'email' => 'Data peserta sudah terhubung dengan akun lain.',
+                        ]);
+                    }
+
+                    $participant->user_id = $user->id;
+
+                } elseif ($participant->user_id !== null) {
+                    throw ValidationException::withMessages([
+                        'email' => 'Data peserta sudah terhubung dengan akun lain.',
+                    ]);
+                }
+
+                // Memperbarui data peserta
+                $participant->name = $validated['name'];
+                $participant->email = $validated['email'];
+                $participant->phone = $validated['phone'];
+                $participant->save();
+
+                // Mencegah pendaftaran kursus yang sama
+                $alreadyRegistered = Enrollment::where(
+                    'participant_id',
+                    $participant->id
+                )
+                    ->where('course_id', $course->id)
+                    ->exists();
+
+                if ($alreadyRegistered) {
+                    throw ValidationException::withMessages([
+                        'course_id' => 'Peserta sudah terdaftar pada kursus ini.',
+                    ]);
+                }
+
+                // Menghitung kuota yang sudah digunakan
+                $usedSeats = Enrollment::where('course_id', $course->id)
+                    ->whereIn('status', ['pending', 'confirmed'])
+                    ->count();
+
+                if ($usedSeats >= $course->quota) {
+                    throw ValidationException::withMessages([
+                        'course_id' => 'Kuota kursus sudah penuh.',
+                    ]);
+                }
+
+                // Menyimpan foto baru jika diunggah
+                if ($request->hasFile('photo')) {
+                    $oldPhotoPath = $participant->photo;
+
+                    $newPhotoPath = $request->file('photo')
+                        ->store('participants', 'public');
+
+                    if (!$newPhotoPath) {
+                        throw new \RuntimeException(
+                            'Foto peserta gagal disimpan.'
+                        );
+                    }
+
+                    $participant->photo = $newPhotoPath;
+                    $participant->save();
+                }
+
+                // Menyimpan enrollment baru
+                Enrollment::create([
+                    'participant_id' => $participant->id,
+                    'course_id' => $course->id,
+                    'enrolled_at' => now()->toDateString(),
+                    'status' => 'pending',
+                ]);
+            });
+
+        } catch (\Throwable $exception) {
+
+            // Menghapus foto baru jika transaksi gagal
+            if ($newPhotoPath) {
+                Storage::disk('public')->delete($newPhotoPath);
+            }
+
+            throw $exception;
+        }
+
+        // Menghapus foto lama setelah transaksi berhasil
+        if ($newPhotoPath && $oldPhotoPath) {
+            Storage::disk('public')->delete($oldPhotoPath);
+        }
+
+        return redirect()
+            ->route('admin.enrollments.index')
+            ->with('success', 'Enrollment peserta berhasil ditambahkan.');
+    }
+
+    // Menampilkan formulir pendaftaran publik
     public function create()
     {
         $courses = Course::where('status', 'open')
@@ -34,7 +195,7 @@ class EnrollmentController extends Controller
         return view('enrollments.create', compact('courses'));
     }
 
-    // Menyimpan pendaftaran peserta
+    // Menyimpan pendaftaran peserta melalui formulir publik
     public function store(Request $request)
     {
         $loggedIn = Auth::check();

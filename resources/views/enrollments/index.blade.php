@@ -1,3 +1,4 @@
+
 @extends('layouts.admin')
 
 @section('title', 'Data Pendaftaran | KursusKu')
@@ -59,14 +60,20 @@
         color: #64748b;
     }
 
-    /* Tombol kembali ke dashboard */
-    .enrollment-back-btn {
+    .enrollment-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .enrollment-action-btn {
         display: inline-flex;
         align-items: center;
         justify-content: center;
         background: #fbbf24;
         color: #173b35;
-        padding: 9px 16px;
+        padding: 10px 16px;
         border-radius: 9px;
         text-decoration: none;
         font-size: 12px;
@@ -76,10 +83,19 @@
         transition: .2s;
     }
 
-    .enrollment-back-btn:hover {
+    .enrollment-action-btn:hover {
         background: #fcd34d;
         color: #173b35;
         transform: translateY(-2px);
+    }
+
+    .enrollment-alert-success {
+        background: #ecfdf5;
+        border: 1px solid #a7f3d0;
+        color: #166534;
+        padding: 13px 16px;
+        border-radius: 9px;
+        margin-bottom: 20px;
     }
 
     @media (max-width: 520px) {
@@ -91,7 +107,13 @@
             padding: 15px;
         }
 
-        .enrollment-back-btn {
+        .enrollment-actions {
+            width: 100%;
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .enrollment-action-btn {
             width: 100%;
         }
     }
@@ -109,7 +131,15 @@
 
     <div class="enrollment-card">
 
-        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        {{-- Notifikasi berhasil --}}
+        @if (session('success'))
+            <div class="enrollment-alert-success">
+                <strong>Berhasil!</strong>
+                {{ session('success') }}
+            </div>
+        @endif
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
 
             <div>
                 <h5 class="fw-bold mb-1">Daftar Pendaftaran</h5>
@@ -118,12 +148,23 @@
                 </p>
             </div>
 
-            <a href="{{ auth()->user()->role === 'admin'
-                ? route('admin.dashboard')
-                : route('operator.dashboard') }}"
-               class="enrollment-back-btn">
-                &larr; Kembali ke Dashboard
-            </a>
+            <div class="enrollment-actions">
+
+                {{-- Tombol tambah enrollment --}}
+                <a href="{{ route('admin.enrollments.create') }}"
+                   class="enrollment-action-btn">
+                    + Tambah Enrollment
+                </a>
+
+                {{-- Tombol kembali ke dashboard --}}
+                <a href="{{ auth()->user()->role === 'admin'
+                    ? route('admin.dashboard')
+                    : route('operator.dashboard') }}"
+                   class="enrollment-action-btn">
+                    &larr; Kembali ke Dashboard
+                </a>
+
+            </div>
 
         </div>
 
