@@ -7,7 +7,7 @@
     @include('courses._theme')
 
 <style>
-    /* Toolbar */
+
     .kc-toolbar {
         display: flex;
         flex-wrap: wrap;
@@ -107,7 +107,30 @@
         color: var(--kc-teal);
     }
 
-    /* Kartu kursus */
+    /* Tombol kembali ke dashboard - KUNING */
+    .kc-dashboard-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 10px 17px;
+        border: 1.5px solid #eabf45;
+        border-radius: 9px;
+        color: #263b32;
+        background: #f4d477;
+        font-size: .88rem;
+        font-weight: 800;
+        text-decoration: none;
+        transition: .2s ease;
+    }
+
+    .kc-dashboard-btn:hover {
+        background: #eac45b;
+        color: #1b3029;
+        border-color: #eac45b;
+        transform: translateY(-1px);
+    }
+
     .kc-course {
         padding: 1.5rem;
         height: 100%;
@@ -174,7 +197,7 @@
         white-space: nowrap;
     }
 
-    /* Tabel */
+
     .kc-table {
         margin: 0;
     }
@@ -217,7 +240,7 @@
         color: var(--kc-muted);
     }
 
-    /* Tombol aksi */
+
     .kc-acts {
         display: flex;
         flex-wrap: wrap;
@@ -265,7 +288,7 @@
         background: #fef2f2;
     }
 
-    /* Kosong & footer */
+
     .kc-empty {
         text-align: center;
         padding: 4rem 1.5rem;
@@ -294,7 +317,7 @@
         color: var(--kc-muted);
     }
 
-    /* Pagination */
+
     .kc-pagination {
         display: flex;
         justify-content: center;
@@ -394,11 +417,28 @@
             font-size: .66rem;
         }
     }
+
 </style>
 @endpush
 
 
 @section('content')
+
+@php
+    $isAdmin = auth()->check() && auth()->user()->role === 'admin';
+
+    $isOperator = auth()->check() && auth()->user()->role === 'operator';
+
+    $canManageCourses = $isAdmin || $isOperator;
+
+    if ($isAdmin) {
+        $dashboardRoute = route('admin.dashboard');
+    } elseif ($isOperator) {
+        $dashboardRoute = route('operator.dashboard');
+    } else {
+        $dashboardRoute = null;
+    }
+@endphp
 
 <div class="kc-page">
 
@@ -417,22 +457,35 @@
                     </h1>
 
                     <p class="kc-lead mb-4">
-                        Lihat detail, ubah, atau hapus kursus langsung dari satu halaman.
+                        Lihat detail kursus dan kelola data sesuai hak akses Anda.
                         Semua data tersimpan di MySQL dan dibaca melalui Eloquent.
                     </p>
 
                     <div class="d-flex flex-wrap gap-3">
-                        <a href="{{ route('courses.create') }}"
-                           class="kc-btn kc-btn-yellow">
-                            Tambah Kursus <span aria-hidden="true">&rarr;</span>
-                        </a>
+
+                        {{-- Tombol kembali sesuai role --}}
+                        @if ($dashboardRoute)
+                            <a href="{{ $dashboardRoute }}"
+                               class="kc-dashboard-btn">
+                                &larr; Kembali ke Dashboard
+                            </a>
+                        @endif
+
+                        {{-- Tombol tambah kursus --}}
+                        @if ($canManageCourses)
+                            <a href="{{ route('courses.create') }}"
+                               class="kc-btn kc-btn-yellow">
+                                Tambah Kursus <span aria-hidden="true">&rarr;</span>
+                            </a>
+                        @endif
 
                         <a href="#daftar" class="kc-btn kc-btn-outline">
                             Lihat Daftar
                         </a>
+
                     </div>
 
-                    {{-- Statistik --}}
+
                     <div class="kc-stats">
 
                         <div class="kc-stat">
@@ -458,7 +511,7 @@
                     </div>
                 </div>
 
-                {{-- Kursus terbaru --}}
+
                 <div class="col-lg-5 d-none d-lg-block">
 
                     <div class="kc-panel">
@@ -516,7 +569,7 @@
             </p>
 
 
-            {{-- KONDISI DATA KOSONG --}}
+
             @if ($courses->isEmpty())
 
                 <div class="kc-card kc-card-top kc-empty mt-4">
@@ -533,10 +586,12 @@
 
                     @if (!$q && !$status)
 
-                        <a href="{{ route('courses.create') }}"
-                           class="kc-btn kc-btn-yellow">
-                            Tambah Kursus
-                        </a>
+                        @if ($canManageCourses)
+                            <a href="{{ route('courses.create') }}"
+                               class="kc-btn kc-btn-yellow">
+                                Tambah Kursus
+                            </a>
+                        @endif
 
                     @else
 
@@ -551,10 +606,10 @@
 
             @else
 
-                {{-- TOOLBAR PENCARIAN DAN FILTER --}}
+                {{-- TOOLBAR --}}
                 <div class="kc-toolbar">
 
-                    {{-- Form pencarian --}}
+
                     <form action="{{ route('courses.index') }}"
                           method="GET"
                           class="kc-search">
@@ -587,23 +642,22 @@
                     </form>
 
 
-                    {{-- FILTER STATUS --}}
+
                     <div class="kc-group">
 
-                        {{-- Semua: menghapus pencarian dan filter --}}
+
                         <a href="{{ route('courses.index') }}"
                            class="kc-pill {{ !$status ? 'active' : '' }}">
                             Semua
                         </a>
 
-                        {{-- Filter status: tidak membawa pencarian lama --}}
+
                         @foreach (['open', 'draft', 'closed'] as $filter)
 
                             <a href="{{ route('courses.index', ['status' => $filter]) }}"
                                class="kc-pill {{ $status === $filter ? 'active' : '' }}">
-
-                                {{ ucfirst($filter) }}
-
+                    
+                               {{ ucfirst($filter) }}
                             </a>
 
                         @endforeach
@@ -611,7 +665,7 @@
                     </div>
 
 
-                    {{-- Pilihan tampilan --}}
+
                     <div class="kc-view" id="kcViews">
 
                         <button type="button" data-view="grid">
@@ -692,23 +746,29 @@
                                         Detail
                                     </a>
 
-                                    <a href="{{ route('courses.edit', $course) }}"
-                                       class="kc-act edit">
-                                        Edit
-                                    </a>
+                                    @if ($canManageCourses)
+                                        <a href="{{ route('courses.edit', $course) }}"
+                                           class="kc-act edit">
+                                            Edit
+                                        </a>
+                                    @endif
 
-                                    <form method="POST"
-                                          action="{{ route('courses.destroy', $course) }}"
-                                          onsubmit="return confirm('Hapus kursus ini?')">
+                                    @if ($isAdmin)
 
-                                        @csrf
-                                        @method('DELETE')
+                                        <form method="POST"
+                                              action="{{ route('courses.destroy', $course) }}"
+                                              onsubmit="return confirm('Hapus kursus ini?')">
 
-                                        <button type="submit" class="kc-act del">
-                                            Hapus
-                                        </button>
+                                            @csrf
+                                            @method('DELETE')
 
-                                    </form>
+                                            <button type="submit" class="kc-act del">
+                                                Hapus
+                                            </button>
+
+                                        </form>
+
+                                    @endif
 
                                 </div>
 
@@ -760,12 +820,16 @@
                                                 {{ $course->name }}
                                             </a>
 
+                                            
+
+
+
                                             @if ($course->description)
-
                                                 <div class="kc-sub">
-                                                    {{ \Illuminate\Support\Str::limit($course->description, 60) }}
-                                                </div>
 
+                                                {{ \Illuminate\Support\Str::limit($course->description, 60) }}
+
+                                                </div>
                                             @endif
 
                                         </td>
@@ -797,23 +861,29 @@
                                                     Detail
                                                 </a>
 
-                                                <a href="{{ route('courses.edit', $course) }}"
-                                                   class="kc-act edit">
-                                                    Edit
-                                                </a>
+                                                @if ($canManageCourses)
+                                                    <a href="{{ route('courses.edit', $course) }}"
+                                                       class="kc-act edit">
+                                                        Edit
+                                                    </a>
+                                                @endif
 
-                                                <form method="POST"
-                                                      action="{{ route('courses.destroy', $course) }}"
-                                                      onsubmit="return confirm('Hapus kursus ini?')">
+                                                @if ($isAdmin)
 
-                                                    @csrf
-                                                    @method('DELETE')
+                                                    <form method="POST"
+                                                          action="{{ route('courses.destroy', $course) }}"
+                                                          onsubmit="return confirm('Hapus kursus ini?')">
 
-                                                    <button type="submit" class="kc-act del">
-                                                        Hapus
-                                                    </button>
+                                                        @csrf
+                                                        @method('DELETE')
 
-                                                </form>
+                                                        <button type="submit" class="kc-act del">
+                                                            Hapus
+                                                        </button>
+
+                                                    </form>
+
+                                                @endif
 
                                             </div>
 
@@ -832,7 +902,7 @@
                 </div>
 
 
-                {{-- INFORMASI JUMLAH DATA --}}
+                {{-- INFORMASI DATA --}}
                 <div class="kc-foot">
 
                     <span>
@@ -868,13 +938,12 @@
 @endsection
 
 
-{{-- JAVASCRIPT UNTUK PILIHAN KARTU DAN TABEL --}}
+
 @push('scripts')
 
 <script>
     (function () {
 
-    
         const views = document.querySelectorAll('#kcViews button');
         const tableBox = document.getElementById('kcTable');
         const gridBox = document.getElementById('kcGrid');

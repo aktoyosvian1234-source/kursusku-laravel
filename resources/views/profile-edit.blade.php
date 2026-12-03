@@ -139,6 +139,17 @@
         background: #e4f1ed;
     }
 
+    .ke-btn-danger {
+        color: #b42318;
+        background: #fff0ee;
+        border: 1px solid #f5d0cc;
+    }
+
+    .ke-btn-danger:hover {
+        color: white;
+        background: #b42318;
+    }
+
     .ke-note {
         background: #f0f8f5;
         border: 1px solid #dcefe7;
@@ -147,6 +158,29 @@
         color: #477064;
         font-size: 11px;
         line-height: 1.6;
+    }
+
+    .ke-avatar {
+        width: 105px;
+        height: 105px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 4px solid #e5f2ed;
+        background: #e5f2ed;
+    }
+
+    .ke-avatar-default {
+        width: 105px;
+        height: 105px;
+        border-radius: 50%;
+        background: #0f766e;
+        color: white;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 32px;
+        font-weight: 800;
+        border: 4px solid #e5f2ed;
     }
 
     @media(max-width: 576px) {
@@ -192,9 +226,18 @@
             </div>
 
             <a href="{{ route('profile') }}" class="ke-btn ke-btn-light">
-                ← Kembali ke Profil
+                &larr; Kembali ke Profil
             </a>
         </div>
+
+        {{-- Pesan sukses --}}
+        @if (session('success'))
+            <div class="alert alert-success alert-dismissible fade show">
+                {{ session('success') }}
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="alert"></button>
+            </div>
+        @endif
 
         {{-- Pesan error --}}
         @if ($errors->any())
@@ -219,11 +262,101 @@
 
             <div class="ke-body">
 
+                {{-- FORM EDIT PROFIL --}}
                 <form action="{{ route('profile.update') }}"
-                      method="POST">
+                      method="POST"
+                      enctype="multipart/form-data">
 
                     @csrf
                     @method('PUT')
+
+                    {{-- Foto Profil --}}
+                    <div class="mb-4">
+
+                        <label class="ke-label d-block">
+                            Foto Profil
+                        </label>
+
+                        <div class="d-flex align-items-center gap-3 mb-3">
+
+                            @if($participant?->photo)
+                                <img
+                                    src="{{ asset('storage/' . $participant->photo) }}"
+                                    alt="Foto Profil"
+                                    class="ke-avatar"
+                                    id="photoPreview">
+
+                                <div class="ke-avatar-default d-none"
+                                     id="photoInitial">
+                                    {{ strtoupper(substr($user->name, 0, 1)) }}
+                                </div>
+                            @else
+                                <div class="ke-avatar-default"
+                                     id="photoInitial">
+                                    {{ strtoupper(substr($user->name, 0, 1)) }}
+                                </div>
+
+                                <img
+                                    src=""
+                                    alt="Pratinjau Foto"
+                                    class="ke-avatar d-none"
+                                    id="photoPreview">
+                            @endif
+
+                            <div>
+                                <div class="fw-bold small"
+                                     style="color:#244b40;">
+                                    {{ $user->name }}
+                                </div>
+
+                                <div class="ke-help">
+                                    Foto profil peserta
+                                </div>
+
+                                @if($participant?->photo)
+                                    <span class="text-success"
+                                          style="font-size:11px;">
+                                        ✓ Foto sudah tersedia
+                                    </span>
+                                @else
+                                    <span class="text-muted"
+                                          style="font-size:11px;">
+                                        Menggunakan avatar inisial
+                                    </span>
+                                @endif
+                            </div>
+
+                        </div>
+
+                        <input type="file"
+                               name="photo"
+                               id="photo"
+                               accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                               class="ke-input @error('photo') is-invalid @enderror">
+
+                        @error('photo')
+                            <div class="ke-error">{{ $message }}</div>
+                        @enderror
+
+                        <div class="ke-help">
+                            Format JPG, JPEG, atau PNG. Maksimal 2 MB.
+                            Kosongkan jika tidak ingin mengganti foto.
+                        </div>
+
+                        {{-- Tombol Hapus Foto --}}
+                        @if($participant?->photo)
+                            <div class="mt-3">
+                                <button type="button"
+                                        class="ke-btn ke-btn-danger"
+                                        onclick="confirmDeletePhoto()">
+                                    Hapus Foto Profil
+                                </button>
+                            </div>
+                        @endif
+
+                    </div>
+
+                    <hr class="ke-divider">
 
                     {{-- Nama --}}
                     <div class="mb-4">
@@ -316,10 +449,56 @@
 
                 </form>
 
+                {{-- FORM HAPUS FOTO --}}
+                @if($participant?->photo)
+                    <form id="deletePhotoForm"
+                          action="{{ route('profile.photo.delete') }}"
+                          method="POST"
+                          style="display:none;">
+                        @csrf
+                        @method('DELETE')
+                    </form>
+                @endif
+
             </div>
         </div>
 
     </div>
 </div>
+
+{{-- Pratinjau foto dan konfirmasi penghapusan --}}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+
+        const photoInput = document.getElementById('photo');
+        const photoPreview = document.getElementById('photoPreview');
+        const photoInitial = document.getElementById('photoInitial');
+
+        if (photoInput) {
+            photoInput.addEventListener('change', function (event) {
+                const file = event.target.files[0];
+
+                if (file && file.type.startsWith('image/')) {
+                    photoPreview.src = URL.createObjectURL(file);
+                    photoPreview.classList.remove('d-none');
+
+                    if (photoInitial) {
+                        photoInitial.classList.add('d-none');
+                    }
+                }
+            });
+        }
+    });
+
+    function confirmDeletePhoto() {
+        const confirmation = confirm(
+            'Apakah Anda yakin ingin menghapus foto profil? Foto akan dihapus secara permanen dan diganti dengan inisial nama.'
+        );
+
+        if (confirmation) {
+            document.getElementById('deletePhotoForm').submit();
+        }
+    }
+</script>
 
 @endsection

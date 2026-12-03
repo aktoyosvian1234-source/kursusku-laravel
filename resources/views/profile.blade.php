@@ -54,6 +54,7 @@
         font-weight: 800;
         border: 4px solid rgba(255,255,255,.3);
         flex-shrink: 0;
+        object-fit: cover;
     }
 
     .kp-profile-main {
@@ -140,6 +141,18 @@
     .kp-btn-light:hover {
         color: #0f766e;
         background: #e4f1ed;
+    }
+
+    /* Tombol kembali berwarna kuning */
+    .kp-btn-back {
+        color: #173b35;
+        background: #fbbf24;
+    }
+
+    .kp-btn-back:hover {
+        color: #173b35;
+        background: #fcd34d;
+        transform: translateY(-2px);
     }
 
     .kp-btn-primary {
@@ -272,12 +285,27 @@
         ->take(2)
         ->map(fn($word) => strtoupper(substr($word, 0, 1)))
         ->implode('');
+
+    $roleLabel = match($user->role) {
+        'admin' => 'Administrator',
+        'operator' => 'Operator',
+        default => 'Peserta Kursus',
+    };
+
+    $dashboardRoute = match($user->role) {
+        'admin' => route('admin.dashboard'),
+        'operator' => route('operator.dashboard'),
+        default => route('home'),
+    };
+
+    $backLabel = in_array($user->role, ['admin', 'operator'])
+        ? 'Kembali ke Dashboard'
+        : 'Kembali ke Beranda';
 @endphp
 
 <div class="kp-page">
     <div class="container kp-container">
 
-        {{-- Header --}}
         <div class="d-flex flex-wrap justify-content-between
                     align-items-center gap-3 mb-4">
 
@@ -288,12 +316,12 @@
                 </p>
             </div>
 
-            <a href="{{ route('home') }}" class="kp-btn kp-btn-light">
-                ← Kembali ke Beranda
+            <a href="{{ $dashboardRoute }}"
+               class="kp-btn kp-btn-back">
+                &larr; {{ $backLabel }}
             </a>
         </div>
 
-        {{-- Pesan sukses --}}
         @if(session('success'))
             <div class="alert alert-success border-0 shadow-sm small">
                 {{ session('success') }}
@@ -308,11 +336,19 @@
                 <div class="kp-card">
 
                     <div class="kp-profile-cover">
+
                         <div class="kp-profile-main">
 
-                            <div class="kp-avatar">
-                                {{ $initials ?: 'U' }}
-                            </div>
+                            @if($participant?->photo)
+                                <img
+                                    src="{{ asset('storage/' . $participant->photo) }}"
+                                    alt="Foto Profil {{ $user->name }}"
+                                    class="kp-avatar">
+                            @else
+                                <div class="kp-avatar">
+                                    {{ $initials ?: 'U' }}
+                                </div>
+                            @endif
 
                             <div>
                                 <h3 class="kp-name">
@@ -320,7 +356,7 @@
                                 </h3>
 
                                 <span class="kp-role">
-                                    {{ $user->role === 'admin' ? 'Administrator' : 'Peserta Kursus' }}
+                                    {{ $roleLabel }}
                                 </span>
                             </div>
 
@@ -334,40 +370,24 @@
                         </h5>
 
                         <div class="kp-info-item">
-                            <span class="kp-info-label">
-                                Nama Lengkap
-                            </span>
-
-                            <div class="kp-info-value">
-                                {{ $user->name }}
-                            </div>
+                            <span class="kp-info-label">Nama Lengkap</span>
+                            <div class="kp-info-value">{{ $user->name }}</div>
                         </div>
 
                         <div class="kp-info-item">
-                            <span class="kp-info-label">
-                                Alamat Email
-                            </span>
-
-                            <div class="kp-info-value">
-                                {{ $user->email }}
-                            </div>
+                            <span class="kp-info-label">Alamat Email</span>
+                            <div class="kp-info-value">{{ $user->email }}</div>
                         </div>
 
                         <div class="kp-info-item">
-                            <span class="kp-info-label">
-                                Nomor HP
-                            </span>
-
+                            <span class="kp-info-label">Nomor HP</span>
                             <div class="kp-info-value">
                                 {{ $participant?->phone ?? '-' }}
                             </div>
                         </div>
 
                         <div class="kp-info-item">
-                            <span class="kp-info-label">
-                                Status Akun
-                            </span>
-
+                            <span class="kp-info-label">Status Akun</span>
                             <div class="kp-info-value">
                                 <span class="kp-status kp-confirmed">
                                     Aktif
@@ -377,24 +397,23 @@
 
                         <hr class="kp-divider">
 
-                        {{-- Tombol Edit Profil dan Ganti Password --}}
+                        {{-- Semua role dapat mengelola profil sendiri --}}
+                        <a href="{{ route('profile.edit') }}"
+                           class="kp-btn kp-btn-light w-100 mb-2">
+                            Edit Profil
+                        </a>
+
+                        <a href="{{ route('profile.password') }}"
+                           class="kp-btn kp-btn-light w-100 mb-2">
+                            Ganti Password
+                        </a>
+
+                        {{-- Pendaftaran kursus hanya untuk peserta --}}
                         @if($user->role === 'user')
-
-                            <a href="{{ route('profile.edit') }}"
-                               class="kp-btn kp-btn-light w-100 mb-2">
-                                ✎ Edit Profil
-                            </a>
-
-                            <a href="{{ route('profile.password') }}"
-                               class="kp-btn kp-btn-light w-100 mb-2">
-                                🔒 Ganti Password
-                            </a>
-
                             <a href="{{ route('courses.index') }}"
                                class="kp-btn kp-btn-primary w-100 mb-2">
                                 + Daftar Kursus Baru
                             </a>
-
                         @endif
 
                         {{-- Logout --}}
@@ -403,7 +422,7 @@
 
                             <button type="submit"
                                     class="kp-btn kp-btn-danger w-100">
-                                ↪ Keluar dari Akun
+                                Keluar dari Akun
                             </button>
                         </form>
 
@@ -416,7 +435,6 @@
 
                 @if($participant)
 
-                    {{-- Statistik --}}
                     <div class="row g-3 mb-4">
 
                         <div class="col-4">
@@ -424,9 +442,7 @@
                                 <div class="kp-stat-number">
                                     {{ $stats['total'] }}
                                 </div>
-                                <div class="kp-stat-label">
-                                    Total Kursus
-                                </div>
+                                <div class="kp-stat-label">Total Kursus</div>
                             </div>
                         </div>
 
@@ -435,9 +451,7 @@
                                 <div class="kp-stat-number">
                                     {{ $stats['pending'] }}
                                 </div>
-                                <div class="kp-stat-label">
-                                    Menunggu
-                                </div>
+                                <div class="kp-stat-label">Menunggu</div>
                             </div>
                         </div>
 
@@ -446,15 +460,12 @@
                                 <div class="kp-stat-number">
                                     {{ $stats['confirmed'] }}
                                 </div>
-                                <div class="kp-stat-label">
-                                    Dikonfirmasi
-                                </div>
+                                <div class="kp-stat-label">Dikonfirmasi</div>
                             </div>
                         </div>
 
                     </div>
 
-                    {{-- Riwayat Pendaftaran --}}
                     <div class="kp-card">
 
                         <div class="kp-profile-body">
@@ -498,9 +509,7 @@
                                             @foreach($enrollments as $index => $enrollment)
 
                                                 <tr>
-                                                    <td>
-                                                        {{ $index + 1 }}
-                                                    </td>
+                                                    <td>{{ $index + 1 }}</td>
 
                                                     <td>
                                                         <strong>
@@ -516,23 +525,17 @@
 
                                                     <td>
                                                         @if($enrollment->status === 'pending')
-
                                                             <span class="kp-status kp-pending">
                                                                 Menunggu
                                                             </span>
-
                                                         @elseif($enrollment->status === 'confirmed')
-
                                                             <span class="kp-status kp-confirmed">
                                                                 Dikonfirmasi
                                                             </span>
-
                                                         @else
-
                                                             <span class="kp-status kp-rejected">
                                                                 Ditolak
                                                             </span>
-
                                                         @endif
                                                     </td>
                                                 </tr>
@@ -550,18 +553,18 @@
                                 <div class="kp-empty">
                                     <div class="fs-1 mb-2">📚</div>
 
-                                    <strong>
-                                        Belum Ada Pendaftaran
-                                    </strong>
+                                    <strong>Belum Ada Pendaftaran</strong>
 
                                     <p class="mb-3 mt-2">
                                         Anda belum mendaftar pada kursus apa pun.
                                     </p>
 
-                                    <a href="{{ route('courses.index') }}"
-                                       class="kp-btn kp-btn-primary">
-                                        Jelajahi Kursus
-                                    </a>
+                                    @if($user->role === 'user')
+                                        <a href="{{ route('courses.index') }}"
+                                           class="kp-btn kp-btn-primary">
+                                            Jelajahi Kursus
+                                        </a>
+                                    @endif
                                 </div>
 
                             @endif
@@ -571,7 +574,6 @@
 
                 @else
 
-                    {{-- Tampilan Administrator atau Akun Tanpa Peserta --}}
                     <div class="kp-card">
                         <div class="kp-profile-body text-center py-5">
 

@@ -24,6 +24,7 @@
         font-size: 190px;
         font-weight: 800;
         color: rgba(255,255,255,.06);
+        pointer-events: none;
     }
 
     .participant-welcome h2 {
@@ -36,6 +37,28 @@
         font-size: 13px;
         color: rgba(255,255,255,.75);
         margin: 0;
+    }
+
+    /* Tombol kembali ke dashboard */
+    .participant-dashboard-btn {
+        display: inline-block;
+        background: #fbbf24;
+        color: #173e37;
+        padding: 11px 18px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 800;
+        white-space: nowrap;
+        transition: .2s;
+        position: relative;
+        z-index: 1;
+    }
+
+    .participant-dashboard-btn:hover {
+        background: #fcd34d;
+        color: #173e37;
+        transform: translateY(-2px);
     }
 
     .participant-stat {
@@ -102,7 +125,7 @@
     }
 
     .participant-table {
-        min-width: 700px;
+        min-width: 850px;
         margin-bottom: 0;
     }
 
@@ -115,6 +138,7 @@
         letter-spacing: .5px;
         padding: 14px 12px;
         border-bottom: 1px solid #e7eeeb;
+        white-space: nowrap;
     }
 
     .participant-table tbody td {
@@ -130,16 +154,18 @@
     }
 
     .participant-avatar {
-        width: 39px;
-        height: 39px;
+        width: 43px;
+        height: 43px;
         border-radius: 12px;
         background: #ccfbf1;
         color: #0f766e;
-        display: grid;
-        place-items: center;
-        font-size: 13px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
         font-weight: 800;
         flex-shrink: 0;
+        object-fit: cover;
     }
 
     .participant-name {
@@ -161,6 +187,7 @@
         padding: 5px 10px;
         font-size: 10px;
         font-weight: 800;
+        white-space: nowrap;
     }
 
     .participant-detail-btn {
@@ -173,6 +200,7 @@
         font-size: 10px;
         font-weight: 800;
         transition: .2s;
+        white-space: nowrap;
     }
 
     .participant-detail-btn:hover {
@@ -205,6 +233,10 @@
             font-size: 19px;
         }
 
+        .participant-dashboard-btn {
+            align-self: flex-start;
+        }
+
         .participant-panel {
             padding: 16px;
         }
@@ -226,11 +258,27 @@
 
 {{-- Sambutan --}}
 <div class="participant-welcome">
-    <h2>Manajemen Peserta</h2>
-    <p>
-        Kelola dan pantau seluruh data peserta yang terdaftar
-        dalam sistem KursusKu.
-    </p>
+
+    <div class="d-flex flex-column flex-md-row
+        justify-content-between align-items-md-center gap-3">
+
+        <div>
+            <h2>Manajemen Peserta</h2>
+
+            <p>
+                Kelola dan pantau seluruh data peserta yang terdaftar
+                dalam sistem KursusKu.
+            </p>
+        </div>
+
+        {{-- Tombol kembali ke dashboard --}}
+        <a href="{{ route('admin.dashboard') }}"
+            class="participant-dashboard-btn">
+            &larr; Kembali ke Dashboard
+        </a>
+
+    </div>
+
 </div>
 
 {{-- Statistik --}}
@@ -238,49 +286,74 @@
 
     <div class="col-12 col-md-4">
         <div class="participant-stat">
+
             <div class="d-flex justify-content-between align-items-center">
                 <span class="participant-stat-label">Total Peserta</span>
+
                 <div class="participant-stat-icon"
                     style="background:#ccfbf1;color:#0f766e;">
-                    ♙
+                    👥
                 </div>
             </div>
+
             <div class="participant-stat-value">
                 {{ number_format($stats['total']) }}
             </div>
-            <small class="text-muted">Seluruh peserta terdaftar</small>
+
+            <small class="text-muted">
+                Seluruh peserta terdaftar
+            </small>
+
         </div>
     </div>
 
     <div class="col-12 col-md-4">
         <div class="participant-stat">
+
             <div class="d-flex justify-content-between align-items-center">
-                <span class="participant-stat-label">Sudah Mengikuti Kursus</span>
+                <span class="participant-stat-label">
+                    Sudah Mengikuti Kursus
+                </span>
+
                 <div class="participant-stat-icon"
                     style="background:#fff5d6;color:#a87908;">
                     ✓
                 </div>
             </div>
+
             <div class="participant-stat-value">
                 {{ number_format($stats['with_enrollments']) }}
             </div>
-            <small class="text-muted">Memiliki riwayat pendaftaran</small>
+
+            <small class="text-muted">
+                Memiliki riwayat pendaftaran
+            </small>
+
         </div>
     </div>
 
     <div class="col-12 col-md-4">
         <div class="participant-stat">
+
             <div class="d-flex justify-content-between align-items-center">
-                <span class="participant-stat-label">Belum Mengikuti Kursus</span>
+                <span class="participant-stat-label">
+                    Belum Mengikuti Kursus
+                </span>
+
                 <div class="participant-stat-icon"
                     style="background:#e8f0ff;color:#4169a8;">
                     ○
                 </div>
             </div>
+
             <div class="participant-stat-value">
                 {{ number_format($stats['without_enrollments']) }}
             </div>
-            <small class="text-muted">Belum memiliki pendaftaran</small>
+
+            <small class="text-muted">
+                Belum memiliki pendaftaran
+            </small>
+
         </div>
     </div>
 
@@ -296,11 +369,13 @@
             <div class="participant-panel-title">
                 Daftar Seluruh Peserta
             </div>
+
             <div class="participant-panel-subtitle">
                 Informasi peserta yang tersimpan dalam database
             </div>
         </div>
 
+        {{-- Form pencarian --}}
         <form action="{{ route('admin.participants.index') }}"
             method="GET"
             class="d-flex gap-2">
@@ -327,14 +402,17 @@
             @endif
 
         </form>
+
     </div>
 
     <div class="table-responsive">
+
         <table class="table participant-table">
 
             <thead>
                 <tr>
-                    <th>Peserta</th>
+                    <th>Foto</th>
+                    <th>Nama Peserta</th>
                     <th>Nomor HP</th>
                     <th>Total Kursus</th>
                     <th>Tanggal Bergabung</th>
@@ -347,59 +425,78 @@
                 @forelse($participants as $participant)
 
                     <tr>
+
+                        {{-- Foto Peserta --}}
                         <td>
-                            <div class="d-flex align-items-center gap-2">
+                            @if($participant->photo)
+
+                                <img
+                                    src="{{ asset('storage/' . $participant->photo) }}"
+                                    alt="Foto {{ $participant->name }}"
+                                    class="participant-avatar">
+
+                            @else
 
                                 <div class="participant-avatar">
                                     {{ strtoupper(substr($participant->name, 0, 1)) }}
                                 </div>
 
-                                <div>
-                                    <div class="participant-name">
-                                        {{ $participant->name }}
-                                    </div>
+                            @endif
+                        </td>
 
-                                    <div class="participant-email">
-                                        {{ $participant->email }}
-                                    </div>
+                        {{-- Identitas Peserta --}}
+                        <td>
+                            <div>
+                                <div class="participant-name">
+                                    {{ $participant->name }}
                                 </div>
 
+                                <div class="participant-email">
+                                    {{ $participant->email }}
+                                </div>
                             </div>
                         </td>
 
+                        {{-- Nomor HP --}}
                         <td>
                             {{ $participant->phone ?: '-' }}
                         </td>
 
+                        {{-- Total kursus --}}
                         <td>
                             <span class="participant-count">
                                 {{ $participant->enrollments_count }} Kursus
                             </span>
                         </td>
 
+                        {{-- Tanggal bergabung --}}
                         <td>
                             {{ $participant->created_at
                                 ? $participant->created_at->format('d M Y')
                                 : '-' }}
                         </td>
 
+                        {{-- Aksi --}}
                         <td>
                             <a href="{{ route('admin.participants.show', $participant->id) }}"
                                 class="participant-detail-btn">
                                 Detail →
                             </a>
                         </td>
+
                     </tr>
 
                 @empty
 
                     <tr>
-                        <td colspan="5" class="participant-empty">
+                        <td colspan="6" class="participant-empty">
+
                             @if($search)
                                 Peserta dengan kata kunci tersebut tidak ditemukan.
                             @else
                                 Belum ada data peserta yang terdaftar.
                             @endif
+
                         </td>
                     </tr>
 
@@ -408,6 +505,7 @@
             </tbody>
 
         </table>
+
     </div>
 
     {{-- Pagination --}}

@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 class EnrollmentController extends Controller
@@ -38,7 +39,7 @@ class EnrollmentController extends Controller
     {
         $loggedIn = Auth::check();
 
-        // Validasi untuk peserta baru
+        // Validasi peserta baru
         if (!$loggedIn) {
             $validated = $request->validate([
                 'name' => ['required', 'string', 'min:3', 'max:150'],
@@ -46,51 +47,99 @@ class EnrollmentController extends Controller
                 'password' => ['required', 'string', 'min:8', 'confirmed'],
                 'phone' => ['required', 'string', 'max:20'],
                 'course_id' => ['required', 'integer', 'exists:courses,id'],
+                'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
             ]);
         } else {
-            // Validasi untuk peserta yang sudah login
+            // Validasi peserta yang sudah login
             $validated = $request->validate([
                 'phone' => ['required', 'string', 'max:20'],
                 'course_id' => ['required', 'integer', 'exists:courses,id'],
+                'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
             ]);
 
             $validated['name'] = Auth::user()->name;
             $validated['email'] = Auth::user()->email;
         }
 
-        DB::transaction(function () use ($validated, $loggedIn) {
+        $newPhotoPath = null;
+        $oldPhotoPath = null;
 
-            // Mengunci dan memeriksa kursus
-            $course = Course::whereKey($validated['course_id'])
-                ->lockForUpdate()
-                ->firstOrFail();
+        try {
+            DB::transaction(function () use (
+                $validated,
+                $loggedIn,
+                $request,
+                &$newPhotoPath,
+                &$oldPhotoPath
+            ) {
 
-            if ($course->status !== 'open') {
-                throw ValidationException::withMessages([
-                    'course_id' => 'Kursus ini belum dibuka untuk pendaftaran.',
-                ]);
-            }
-
-            // Mengambil atau membuat akun dan data peserta
-            if ($loggedIn) {
-                $user = User::whereKey(Auth::id())
+                // Mengunci dan memeriksa kursus
+                $course = Course::whereKey($validated['course_id'])
                     ->lockForUpdate()
                     ->firstOrFail();
 
-                if ($user->role !== 'user') {
+                if ($course->status !== 'open') {
                     throw ValidationException::withMessages([
-                        'course_id' => 'Akun administrator tidak dapat mendaftar sebagai peserta.',
+                        'course_id' => 'Kursus ini belum dibuka untuk pendaftaran.',
                     ]);
                 }
 
-                $participant = Participant::where('user_id', $user->id)
-                    ->lockForUpdate()
-                    ->first();
+                // Mengambil atau membuat akun dan data peserta
+                if ($loggedIn) {
+                    $user = User::whereKey(Auth::id())
+                        ->lockForUpdate()
+                        ->firstOrFail();
 
-                if (!$participant) {
-                    $participant = Participant::where('email', $user->email)
+                    if ($user->role !== 'user') {
+                        throw ValidationException::withMessages([
+                            'course_id' => 'Akun administrator tidak dapat mendaftar sebagai peserta.',
+                        ]);
+                    }
+
+                    $participant = Participant::where('user_id', $user->id)
                         ->lockForUpdate()
                         ->first();
+
+                    if (!$participant) {
+                        $participant = Participant::where('email', $user->email)
+                            ->lockForUpdate()
+                            ->first();
+
+                        if ($participant && $participant->user_id !== null) {
+                            throw ValidationException::withMessages([
+                                'email' => 'Data peserta sudah terhubung dengan akun lain.',
+                            ]);
+                        }
+
+                        if (!$participant) {
+                            $participant = new Participant();
+                        }
+
+                        $participant->user_id = $user->id;
+                    }
+
+                    $participant->name = $user->name;
+                    $participant->email = $user->email;
+                    $participant->phone = $validated['phone'];
+                    $participant->save();
+
+                } else {
+                    // Memeriksa email yang sudah memiliki akun
+                    $existingUser = User::where('email', $validated['email'])
+                        ->lockForUpdate()
+                        ->first();
+
+                    if ($existingUser) {
+                        throw ValidationException::withMessages([
+                            'email' => 'Email sudah memiliki akun. Silakan login terlebih dahulu.',
+                        ]);
+                    }
+
+                    // Memeriksa data participant lama
+                    $participant = Participant::where(
+                        'email',
+                        $validated['email']
+                    )->lockForUpdate()->first();
 
                     if ($participant && $participant->user_id !== null) {
                         throw ValidationException::withMessages([
@@ -98,92 +147,90 @@ class EnrollmentController extends Controller
                         ]);
                     }
 
+                    // Membuat akun baru
+                    $user = User::create([
+                        'name' => $validated['name'],
+                        'email' => $validated['email'],
+                        'password' => $validated['password'],
+                        'role' => 'user',
+                    ]);
+
                     if (!$participant) {
                         $participant = new Participant();
                     }
 
                     $participant->user_id = $user->id;
+                    $participant->name = $validated['name'];
+                    $participant->email = $validated['email'];
+                    $participant->phone = $validated['phone'];
+                    $participant->save();
                 }
 
-                $participant->name = $user->name;
-                $participant->email = $user->email;
-                $participant->phone = $validated['phone'];
-                $participant->save();
+                // Mencegah pendaftaran kursus yang sama
+                $alreadyRegistered = Enrollment::where(
+                    'participant_id',
+                    $participant->id
+                )
+                    ->where('course_id', $course->id)
+                    ->exists();
 
-            } else {
-                // Memeriksa email yang sudah memiliki akun
-                $existingUser = User::where('email', $validated['email'])
-                    ->lockForUpdate()
-                    ->first();
-
-                if ($existingUser) {
+                if ($alreadyRegistered) {
                     throw ValidationException::withMessages([
-                        'email' => 'Email sudah memiliki akun. Silakan login terlebih dahulu.',
+                        'course_id' => 'Anda sudah terdaftar pada kursus ini.',
                     ]);
                 }
 
-                $participant = Participant::where(
-                    'email',
-                    $validated['email']
-                )->lockForUpdate()->first();
+                // Menghitung kuota yang sudah digunakan
+                $usedSeats = Enrollment::where('course_id', $course->id)
+                    ->whereIn('status', ['pending', 'confirmed'])
+                    ->count();
 
-                if ($participant && $participant->user_id !== null) {
+                if ($usedSeats >= $course->quota) {
                     throw ValidationException::withMessages([
-                        'email' => 'Data peserta sudah terhubung dengan akun lain.',
+                        'course_id' => 'Maaf, kuota kursus sudah penuh.',
                     ]);
                 }
 
-                $user = User::create([
-                    'name' => $validated['name'],
-                    'email' => $validated['email'],
-                    'password' => $validated['password'],
-                    'role' => 'user',
-                ]);
+                // Menyimpan foto baru jika peserta mengunggah foto
+                if ($request->hasFile('photo')) {
+                    $oldPhotoPath = $participant->photo;
 
-                if (!$participant) {
-                    $participant = new Participant();
+                    $newPhotoPath = $request->file('photo')
+                        ->store('participants', 'public');
+
+                    if (!$newPhotoPath) {
+                        throw new \RuntimeException(
+                            'Foto peserta gagal disimpan.'
+                        );
+                    }
+
+                    $participant->photo = $newPhotoPath;
+                    $participant->save();
                 }
 
-                $participant->user_id = $user->id;
-                $participant->name = $validated['name'];
-                $participant->email = $validated['email'];
-                $participant->phone = $validated['phone'];
-                $participant->save();
-            }
-
-            // Mencegah pendaftaran kursus yang sama
-            $alreadyRegistered = Enrollment::where(
-                'participant_id',
-                $participant->id
-            )
-                ->where('course_id', $course->id)
-                ->exists();
-
-            if ($alreadyRegistered) {
-                throw ValidationException::withMessages([
-                    'course_id' => 'Anda sudah terdaftar pada kursus ini.',
+                // Menyimpan pendaftaran kursus
+                Enrollment::create([
+                    'participant_id' => $participant->id,
+                    'course_id' => $course->id,
+                    'enrolled_at' => now()->toDateString(),
+                    'status' => 'pending',
                 ]);
+            });
+
+        } catch (\Throwable $exception) {
+
+            // Menghapus foto baru jika transaksi gagal
+            if ($newPhotoPath) {
+                Storage::disk('public')->delete($newPhotoPath);
             }
 
-            // Menghitung kuota yang sudah digunakan
-            $usedSeats = Enrollment::where('course_id', $course->id)
-                ->whereIn('status', ['pending', 'confirmed'])
-                ->count();
+            throw $exception;
+        }
 
-            if ($usedSeats >= $course->quota) {
-                throw ValidationException::withMessages([
-                    'course_id' => 'Maaf, kuota kursus sudah penuh.',
-                ]);
-            }
-
-            // Menyimpan pendaftaran
-            Enrollment::create([
-                'participant_id' => $participant->id,
-                'course_id' => $course->id,
-                'enrolled_at' => now()->toDateString(),
-                'status' => 'pending',
-            ]);
-        });
+        // Menghapus foto lama setelah foto baru berhasil disimpan
+        if ($newPhotoPath && $oldPhotoPath) {
+            Storage::disk('public')->delete($oldPhotoPath);
+        }
 
         // Peserta baru diarahkan untuk login
         if (!$loggedIn) {
