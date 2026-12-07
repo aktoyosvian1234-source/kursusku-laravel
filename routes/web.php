@@ -18,9 +18,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [HomeController::class, 'index'])
     ->name('home');
 
-Route::resource('courses', CourseController::class)
-    ->only(['index', 'show']);
-
+    
 Route::get('/pendaftaran', [EnrollmentController::class, 'create'])
     ->name('enrollments.create');
 
@@ -100,6 +98,18 @@ Route::middleware(['auth', 'staff'])->group(function () {
             'update'
         ]);
 });
+
+
+// ==========================================
+// HALAMAN DAFTAR DAN DETAIL KURSUS PUBLIK
+// DILETAKKAN SETELAH ROUTE CREATE
+// ==========================================
+
+Route::resource('courses', CourseController::class)
+    ->only([
+        'index',
+        'show'
+    ]);
 
 
 // ==========================================

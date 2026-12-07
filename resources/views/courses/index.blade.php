@@ -7,6 +7,9 @@
     @include('courses._theme')
 
 <style>
+    /* =========================================
+       TOOLBAR, PENCARIAN DAN FILTER
+    ========================================= */
 
     .kc-toolbar {
         display: flex;
@@ -15,6 +18,11 @@
         align-items: center;
         justify-content: space-between;
         margin: 1.6rem 0 1.4rem;
+        padding: 15px;
+        background: #fff;
+        border: 1px solid #e7eeeb;
+        border-radius: 14px;
+        box-shadow: 0 5px 18px rgba(11,46,43,.035);
     }
 
     .kc-search {
@@ -70,6 +78,7 @@
         padding: .42rem .95rem;
         cursor: pointer;
         text-decoration: none;
+        transition: .2s ease;
     }
 
     .kc-pill:hover {
@@ -107,7 +116,10 @@
         color: var(--kc-teal);
     }
 
-    /* Tombol kembali ke dashboard - KUNING */
+    /* =========================================
+       TOMBOL DASHBOARD
+    ========================================= */
+
     .kc-dashboard-btn {
         display: inline-flex;
         align-items: center;
@@ -131,64 +143,134 @@
         transform: translateY(-1px);
     }
 
+    /* =========================================
+       KARTU KURSUS
+    ========================================= */
+
+    .kc-page {
+        background: #f4f8f7;
+    }
+
     .kc-course {
-        padding: 1.5rem;
+        display: flex;
+        flex-direction: column;
         height: 100%;
-        transition: transform .18s ease, box-shadow .18s ease;
+        padding: 0 !important;
+        overflow: hidden;
+        border: 1px solid #e5eeea;
+        border-radius: 16px;
+        background: #fff;
+        transition: transform .25s ease, box-shadow .25s ease;
     }
 
     .kc-course:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 18px 40px rgba(11,46,43,.10);
+        transform: translateY(-6px);
+        box-shadow: 0 18px 38px rgba(11,46,43,.13);
     }
 
-    .kc-course h3 {
-        font-size: 1.12rem;
+    .kc-course-image {
+        height: 180px;
+        flex-shrink: 0;
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(135deg, #0b2e2b, #0f766e);
+    }
+
+    .kc-course-image img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform .4s ease;
+    }
+
+    .kc-course:hover .kc-course-image img {
+        transform: scale(1.06);
+    }
+
+    .kc-image-placeholder {
+        width: 100%;
+        height: 100%;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        color: #fbbf24;
+        font-size: 3rem;
+        background:
+            radial-gradient(circle at 80% 20%, rgba(251,191,36,.25), transparent 35%),
+            linear-gradient(135deg, #0b2e2b, #0f766e);
+    }
+
+    .kc-course-content {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        padding: 1.25rem;
+    }
+
+    .kc-course-content h3 {
+        min-height: 3rem;
+        font-size: 1.08rem;
         font-weight: 800;
-        margin: 1.1rem 0 .35rem;
-        letter-spacing: -.2px;
+        line-height: 1.4;
+        margin: 1rem 0 .5rem;
     }
 
-    .kc-course h3 a {
+    .kc-course-content h3 a {
         color: var(--kc-dark);
         text-decoration: none;
     }
 
-    .kc-course h3 a:hover {
+    .kc-course-content h3 a:hover {
         color: var(--kc-teal);
     }
 
-    .kc-course p {
-        font-size: .87rem;
-        color: var(--kc-muted);
-        min-height: 2.7em;
-        margin-bottom: 1rem;
+    .kc-course-content p {
+        color: #71817b;
+        font-size: .86rem;
+        line-height: 1.65;
+        min-height: 4.5rem;
+        margin-bottom: 0;
     }
 
-    .kc-meta {
+    /* =========================================
+       INFORMASI KURSUS
+    ========================================= */
+
+    .kc-course-info {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: .75rem;
+        gap: 12px;
+        margin-top: auto;
         padding-top: 1rem;
-        border-top: 1px dashed var(--kc-border);
-        margin-bottom: 1.1rem;
+        border-top: 1px solid #edf1ef;
     }
 
-    .kc-meta small {
+    .kc-course-info > div {
+        padding: 11px 12px;
+        background: #f5f9f7;
+        border: 1px solid #edf2ef;
+        border-radius: 10px;
+    }
+
+    .kc-course-info .wide {
+        grid-column: 1 / -1;
+    }
+
+    .kc-course-info small {
         display: block;
-        font-size: .66rem;
+        color: #82918b;
+        font-size: .68rem;
         font-weight: 800;
-        letter-spacing: .7px;
         text-transform: uppercase;
-        color: var(--kc-muted);
+        margin-bottom: 5px;
     }
 
-    .kc-meta strong {
-        font-size: .92rem;
-    }
-
-    .kc-meta .wide {
-        grid-column: span 2;
+    .kc-course-info strong {
+        display: block;
+        color: #263b32;
+        font-size: .88rem;
+        font-weight: 800;
     }
 
     .kc-fee {
@@ -197,6 +279,123 @@
         white-space: nowrap;
     }
 
+    /* =========================================
+       TOMBOL AKSI KARTU KURSUS
+    ========================================= */
+
+    .kc-course-actions {
+        display: flex;
+        align-items: stretch;
+        gap: 8px;
+        flex-wrap: nowrap;
+        margin-top: 1.2rem;
+    }
+
+    .kc-course-actions .kc-act {
+        min-height: 38px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: .55rem .8rem;
+        font-size: .76rem;
+        font-weight: 800;
+        border-radius: 8px;
+        white-space: nowrap;
+        text-align: center;
+    }
+
+    .kc-course-actions .detail {
+        flex: 1;
+        background: #0f766e;
+        color: #fff;
+        border-color: #0f766e;
+    }
+
+    .kc-course-actions .detail:hover {
+        background: #0b5e57;
+        color: #fff;
+    }
+
+    .kc-course-actions .edit {
+        background: #fff8e6;
+        color: #92400e;
+        border-color: #f3d28a;
+    }
+
+    .kc-course-actions .edit:hover {
+        background: #ffefc2;
+        color: #92400e;
+    }
+
+    .kc-course-actions .del {
+        background: #fff;
+        color: #b91c1c;
+        border-color: #f5b5b5;
+    }
+
+    .kc-course-actions .del:hover {
+        background: #fef2f2;
+        color: #b91c1c;
+    }
+
+    .kc-course-actions form {
+        display: flex;
+        margin: 0;
+    }
+
+    .kc-course-actions button {
+        height: 100%;
+        cursor: pointer;
+    }
+
+    /* =========================================
+       TOMBOL UMUM
+    ========================================= */
+
+    .kc-act {
+        font-size: .78rem;
+        font-weight: 700;
+        line-height: 1.2;
+        padding: .42rem .85rem;
+        border-radius: 8px;
+        border: 1.5px solid;
+        background: #fff;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .kc-act.detail {
+        color: var(--kc-teal);
+        border-color: #9cc3bb;
+    }
+
+    .kc-act.detail:hover {
+        background: var(--kc-teal-soft);
+        color: var(--kc-teal);
+    }
+
+    .kc-act.edit {
+        color: #92400e;
+        border-color: #f3d28a;
+    }
+
+    .kc-act.edit:hover {
+        background: #fffbea;
+        color: #92400e;
+    }
+
+    .kc-act.del {
+        color: #b91c1c;
+        border-color: #f5b5b5;
+    }
+
+    .kc-act.del:hover {
+        background: #fef2f2;
+    }
+
+    /* =========================================
+       TAMPILAN TABEL
+    ========================================= */
 
     .kc-table {
         margin: 0;
@@ -240,54 +439,15 @@
         color: var(--kc-muted);
     }
 
-
     .kc-acts {
         display: flex;
         flex-wrap: wrap;
         gap: .4rem;
     }
 
-    .kc-act {
-        font-size: .78rem;
-        font-weight: 700;
-        line-height: 1.2;
-        padding: .42rem .85rem;
-        border-radius: 8px;
-        border: 1.5px solid;
-        background: #fff;
-        text-decoration: none;
-        cursor: pointer;
-    }
-
-    .kc-act.detail {
-        color: var(--kc-teal);
-        border-color: #9cc3bb;
-    }
-
-    .kc-act.detail:hover {
-        background: var(--kc-teal-soft);
-        color: var(--kc-teal);
-    }
-
-    .kc-act.edit {
-        color: #92400e;
-        border-color: #f3d28a;
-    }
-
-    .kc-act.edit:hover {
-        background: #fffbea;
-        color: #92400e;
-    }
-
-    .kc-act.del {
-        color: #b91c1c;
-        border-color: #f5b5b5;
-    }
-
-    .kc-act.del:hover {
-        background: #fef2f2;
-    }
-
+    /* =========================================
+       EMPTY STATE
+    ========================================= */
 
     .kc-empty {
         text-align: center;
@@ -307,6 +467,10 @@
         font-weight: 800;
     }
 
+    /* =========================================
+       INFORMASI DATA
+    ========================================= */
+
     .kc-foot {
         display: flex;
         justify-content: space-between;
@@ -317,6 +481,9 @@
         color: var(--kc-muted);
     }
 
+    /* =========================================
+       PAGINATION
+    ========================================= */
 
     .kc-pagination {
         display: flex;
@@ -399,7 +566,28 @@
         box-shadow: 0 0 0 .15rem rgba(15,118,110,.13);
     }
 
+    .kc-section-title {
+        font-weight: 800;
+        color: #0b2e2b;
+    }
+
+    /* =========================================
+       RESPONSIVE
+    ========================================= */
+
     @media (max-width: 576px) {
+        .kc-course-image {
+            height: 165px;
+        }
+
+        .kc-course-content {
+            padding: 1rem;
+        }
+
+        .kc-toolbar {
+            padding: 12px;
+        }
+
         .kc-pagination .pagination {
             gap: 3px;
         }
@@ -415,6 +603,17 @@
         .kc-pagination .page-item:last-child .page-link {
             min-width: 49px;
             font-size: .66rem;
+        }
+    }
+
+    @media (max-width: 380px) {
+        .kc-course-actions {
+            gap: 5px;
+        }
+
+        .kc-course-actions .kc-act {
+            padding: .5rem .55rem;
+            font-size: .69rem;
         }
     }
 
@@ -463,7 +662,6 @@
 
                     <div class="d-flex flex-wrap gap-3">
 
-                        {{-- Tombol kembali sesuai role --}}
                         @if ($dashboardRoute)
                             <a href="{{ $dashboardRoute }}"
                                class="kc-dashboard-btn">
@@ -471,7 +669,6 @@
                             </a>
                         @endif
 
-                        {{-- Tombol tambah kursus --}}
                         @if ($canManageCourses)
                             <a href="{{ route('courses.create') }}"
                                class="kc-btn kc-btn-yellow">
@@ -484,7 +681,6 @@
                         </a>
 
                     </div>
-
 
                     <div class="kc-stats">
 
@@ -510,7 +706,6 @@
 
                     </div>
                 </div>
-
 
                 <div class="col-lg-5 d-none d-lg-block">
 
@@ -568,8 +763,6 @@
                 Materi terstruktur yang dirancang bertahap untuk mahasiswa dan pemula.
             </p>
 
-
-
             @if ($courses->isEmpty())
 
                 <div class="kc-card kc-card-top kc-empty mt-4">
@@ -609,7 +802,6 @@
                 {{-- TOOLBAR --}}
                 <div class="kc-toolbar">
 
-
                     <form action="{{ route('courses.index') }}"
                           method="GET"
                           class="kc-search">
@@ -642,22 +834,19 @@
                     </form>
 
 
-
+                    {{-- FILTER STATUS: PENCARIAN TETAP DIPERTAHANKAN --}}
                     <div class="kc-group">
 
-
-                        <a href="{{ route('courses.index') }}"
+                        <a href="{{ route('courses.index', ['q' => $q]) }}"
                            class="kc-pill {{ !$status ? 'active' : '' }}">
                             Semua
                         </a>
 
-
                         @foreach (['open', 'draft', 'closed'] as $filter)
 
-                            <a href="{{ route('courses.index', ['status' => $filter]) }}"
+                            <a href="{{ route('courses.index', ['q' => $q, 'status' => $filter]) }}"
                                class="kc-pill {{ $status === $filter ? 'active' : '' }}">
-                    
-                               {{ ucfirst($filter) }}
+                                {{ ucfirst($filter) }}
                             </a>
 
                         @endforeach
@@ -665,7 +854,7 @@
                     </div>
 
 
-
+                    {{-- PILIHAN TAMPILAN --}}
                     <div class="kc-view" id="kcViews">
 
                         <button type="button" data-view="grid">
@@ -686,89 +875,112 @@
 
                     @foreach ($courses as $course)
 
-                        <div class="col-md-6 col-xl-4">
+                        <div class="col-md-6 col-lg-4 col-xl-3">
 
                             <article class="kc-card kc-card-top kc-course">
 
-                                <div class="d-flex justify-content-between align-items-center">
+                                <div class="kc-course-image">
 
-                                    <span class="kc-code">
-                                        {{ $course->code }}
-                                    </span>
+                                    <img
+                                        src="{{ asset('images/courses/' . $course->code . '.webp') }}"
+                                        alt="Gambar {{ $course->name }}"
+                                        loading="lazy"
+                                        onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                                    >
 
-                                    <span class="kc-status {{ $course->status }}">
-                                        {{ ucfirst($course->status) }}
-                                    </span>
-
-                                </div>
-
-                                <h3>
-                                    <a href="{{ route('courses.show', $course) }}">
-                                        {{ $course->name }}
-                                    </a>
-                                </h3>
-
-                                <p>
-                                    {{ $course->description
-                                        ? \Illuminate\Support\Str::limit($course->description, 90)
-                                        : 'Belum ada deskripsi.' }}
-                                </p>
-
-                                <div class="kc-meta">
-
-                                    <div>
-                                        <small>Biaya</small>
-                                        <strong class="kc-fee">
-                                            Rp {{ number_format($course->fee, 0, ',', '.') }}
-                                        </strong>
-                                    </div>
-
-                                    <div>
-                                        <small>Kuota</small>
-                                        <strong>
-                                            {{ $course->quota }} peserta
-                                        </strong>
-                                    </div>
-
-                                    <div class="wide">
-                                        <small>Tanggal mulai</small>
-                                        <strong>
-                                            {{ $course->start_date->format('d/m/Y') }}
-                                        </strong>
+                                    <div class="kc-image-placeholder" style="display:none;">
+                                        <span aria-hidden="true">✦</span>
                                     </div>
 
                                 </div>
 
-                                <div class="kc-acts">
+                                <div class="kc-course-content">
 
-                                    <a href="{{ route('courses.show', $course) }}"
-                                       class="kc-act detail">
-                                        Detail
-                                    </a>
+                                    <div class="d-flex justify-content-between align-items-center gap-2">
 
-                                    @if ($canManageCourses)
-                                        <a href="{{ route('courses.edit', $course) }}"
-                                           class="kc-act edit">
-                                            Edit
+                                        <span class="kc-code">
+                                            {{ $course->code }}
+                                        </span>
+
+                                        <span class="kc-status {{ $course->status }}">
+                                            {{ ucfirst($course->status) }}
+                                        </span>
+
+                                    </div>
+
+                                    <h3>
+                                        <a href="{{ route('courses.show', $course) }}">
+                                            {{ $course->name }}
                                         </a>
-                                    @endif
+                                    </h3>
 
-                                    @if ($isAdmin)
+                                    <p>
+                                        {{ $course->description
+                                            ? \Illuminate\Support\Str::limit($course->description, 90)
+                                            : 'Pelajari materi dan keterampilan baru melalui kursus ini.' }}
+                                    </p>
 
-                                        <form method="POST"
-                                              action="{{ route('courses.destroy', $course) }}"
-                                              onsubmit="return confirm('Hapus kursus ini?')">
+                                    {{-- INFORMASI KURSUS --}}
+                                    <div class="kc-course-info">
 
-                                            @csrf
-                                            @method('DELETE')
+                                        <div>
+                                            <small>Biaya Kursus</small>
+                                            <strong class="kc-fee">
+                                                @if ($course->fee > 0)
+                                                    Rp {{ number_format($course->fee, 0, ',', '.') }}
+                                                @else
+                                                    Gratis
+                                                @endif
+                                            </strong>
+                                        </div>
 
-                                            <button type="submit" class="kc-act del">
-                                                Hapus
-                                            </button>
+                                        <div>
+                                            <small>Kuota Peserta</small>
+                                            <strong>
+                                                {{ $course->quota }} Peserta
+                                            </strong>
+                                        </div>
 
-                                        </form>
+                                        <div class="wide">
+                                            <small>Tanggal Mulai</small>
+                                            <strong>
+                                                {{ $course->start_date->format('d F Y') }}
+                                            </strong>
+                                        </div>
 
-                                    @endif
+                                    </div>
+
+                                    {{-- TOMBOL AKSI --}}
+                                    <div class="kc-course-actions">
+
+                                        <a href="{{ route('courses.show', $course) }}"
+                                           class="kc-act detail">
+                                            Lihat Detail
+                                        </a>
+
+                                        @if ($canManageCourses)
+                                            <a href="{{ route('courses.edit', $course) }}"
+                                               class="kc-act edit">
+                                                Edit
+                                            </a>
+                                        @endif
+
+                                        @if ($isAdmin)
+                                            <form method="POST"
+                                                  action="{{ route('courses.destroy', $course) }}"
+                                                  onsubmit="return confirm('Apakah Anda yakin ingin menghapus kursus ini?')">
+
+                                                @csrf
+                                                @method('DELETE')
+
+                                                <button type="submit" class="kc-act del">
+                                                    Hapus
+                                                </button>
+
+                                            </form>
+                                        @endif
+
+                                    </div>
 
                                 </div>
 
@@ -820,22 +1032,20 @@
                                                 {{ $course->name }}
                                             </a>
 
-                                            
-
-
-
                                             @if ($course->description)
                                                 <div class="kc-sub">
-
-                                                {{ \Illuminate\Support\Str::limit($course->description, 60) }}
-
+                                                    {{ \Illuminate\Support\Str::limit($course->description, 60) }}
                                                 </div>
                                             @endif
 
                                         </td>
 
                                         <td class="text-end kc-fee">
-                                            Rp {{ number_format($course->fee, 0, ',', '.') }}
+                                            @if ($course->fee > 0)
+                                                Rp {{ number_format($course->fee, 0, ',', '.') }}
+                                            @else
+                                                Gratis
+                                            @endif
                                         </td>
 
                                         <td class="text-center fw-semibold">
@@ -922,9 +1132,9 @@
                 </div>
 
 
-                {{-- PAGINATION --}}
+                {{-- PAGINATION: PERTAHANKAN QUERY DAN FILTER --}}
                 <div class="kc-pagination">
-                    {{ $courses->onEachSide(1)->links('pagination::bootstrap-5') }}
+                    {{ $courses->appends(request()->query())->onEachSide(1)->links('pagination::bootstrap-5') }}
                 </div>
 
             @endif
@@ -936,7 +1146,6 @@
 </div>
 
 @endsection
-
 
 
 @push('scripts')
