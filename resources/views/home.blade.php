@@ -5,6 +5,38 @@
 
 @section('content')
 
+@php
+    /*
+    |--------------------------------------------------------------------------
+    | PEMETAAN LOGO OTOMATIS KURSUS
+    |--------------------------------------------------------------------------
+    */
+
+    $courseLogos = [
+        'WEB-101' => ['icon' => '🌐', 'bg' => '#dbeafe', 'label' => 'Web Development'],
+        'PHP-101' => ['icon' => '🐘', 'bg' => '#ede9fe', 'label' => 'PHP Programming'],
+        'LRV-101' => ['icon' => '🚀', 'bg' => '#fee2e2', 'label' => 'Laravel Framework'],
+        'SQL-101' => ['icon' => '🗄️', 'bg' => '#cffafe', 'label' => 'MySQL Database'],
+        'UI-101' => ['icon' => '🎨', 'bg' => '#f3e8ff', 'label' => 'Bootstrap UI'],
+        'JS-101' => ['icon' => '🟨', 'bg' => '#fef9c3', 'label' => 'JavaScript'],
+        'AJAX-101' => ['icon' => '🔄', 'bg' => '#d1fae5', 'label' => 'jQuery & Ajax'],
+        'WEB-102' => ['icon' => '💻', 'bg' => '#dbeafe', 'label' => 'Advanced Web'],
+        'WEB-103' => ['icon' => '🖌️', 'bg' => '#fce7f3', 'label' => 'Web Design'],
+        'PRG-101' => ['icon' => '🐍', 'bg' => '#fef3c7', 'label' => 'Python'],
+        'PRG-102' => ['icon' => '⚙️', 'bg' => '#cffafe', 'label' => 'C++ Programming'],
+        'DB-101' => ['icon' => '💾', 'bg' => '#ccfbf1', 'label' => 'Database'],
+        'DB-102' => ['icon' => '📊', 'bg' => '#e0e7ff', 'label' => 'Advanced Database'],
+        'DS-101' => ['icon' => '🖍️', 'bg' => '#fce7f3', 'label' => 'Graphic Design'],
+        'DS-102' => ['icon' => '🧩', 'bg' => '#f3e8ff', 'label' => 'UI UX Design'],
+        'NET-101' => ['icon' => '🌐', 'bg' => '#e0f2fe', 'label' => 'Computer Network'],
+        'NET-102' => ['icon' => '📡', 'bg' => '#ccfbf1', 'label' => 'Network Administration'],
+        'IT-101' => ['icon' => '📗', 'bg' => '#dcfce7', 'label' => 'Microsoft Excel'],
+        'IT-102' => ['icon' => '📘', 'bg' => '#dbeafe', 'label' => 'Microsoft Word'],
+        'SEC-101' => ['icon' => '🛡️', 'bg' => '#fee2e2', 'label' => 'Information Security'],
+        'AI-101' => ['icon' => '🤖', 'bg' => '#ede9fe', 'label' => 'Artificial Intelligence'],
+    ];
+@endphp
+
 <style>
     /* =========================================
        KURSUSKU - PREMIUM ELEGANT HOMEPAGE
@@ -355,6 +387,52 @@
     /* =========================================
        KURSUS
     ========================================= */
+
+    .hp-course-logo {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        min-height: 92px;
+        padding: 15px 17px;
+        margin-bottom: 22px;
+        background: var(--hp-logo-bg, #edf5f0);
+        border: 1px solid rgba(11,47,44,.06);
+        border-radius: 12px;
+    }
+
+    .hp-course-logo-icon {
+        display: flex;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: center;
+        width: 62px;
+        height: 62px;
+        background: rgba(255,255,255,.78);
+        border: 1px solid rgba(11,47,44,.05);
+        border-radius: 14px;
+        font-size: 30px;
+    }
+
+    .hp-course-logo-info {
+        min-width: 0;
+    }
+
+    .hp-course-logo-info strong {
+        display: block;
+        margin-bottom: 4px;
+        color: var(--hp-dark);
+        font-size: 13px;
+        font-weight: 800;
+    }
+
+    .hp-course-logo-info span {
+        display: block;
+        color: var(--hp-muted);
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+    }
 
     .hp-course-card {
         display: flex;
@@ -763,6 +841,17 @@
         .hp-stat span {
             font-size: 10px;
         }
+
+        .hp-course-logo {
+            min-height: 80px;
+            padding: 12px;
+        }
+
+        .hp-course-logo-icon {
+            width: 54px;
+            height: 54px;
+            font-size: 26px;
+        }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -912,8 +1001,32 @@
 
                 @forelse ($featured as $course)
 
+                    @php
+                        $logo = $courseLogos[$course->code] ?? [
+                            'icon' => '🎓',
+                            'bg' => '#e5eeea',
+                            'label' => 'KursusKu Learning',
+                        ];
+                    @endphp
+
                     <div class="col-md-6 col-lg-4">
                         <article class="hp-course-card">
+
+                            {{-- LOGO OTOMATIS KURSUS --}}
+                            <div class="hp-course-logo"
+                                 style="--hp-logo-bg: {{ $logo['bg'] }};">
+
+                                <div class="hp-course-logo-icon"
+                                     aria-hidden="true">
+                                    {{ $logo['icon'] }}
+                                </div>
+
+                                <div class="hp-course-logo-info">
+                                    <strong>{{ $logo['label'] }}</strong>
+                                    <span>{{ $course->code }}</span>
+                                </div>
+
+                            </div>
 
                             <div class="hp-course-top">
                                 <span class="hp-course-code">

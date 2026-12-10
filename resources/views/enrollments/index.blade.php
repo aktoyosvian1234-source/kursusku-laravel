@@ -98,6 +98,60 @@
         margin-bottom: 20px;
     }
 
+    .enrollment-alert-error {
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        color: #991b1b;
+        padding: 13px 16px;
+        border-radius: 9px;
+        margin-bottom: 20px;
+    }
+
+    .enrollment-row-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 7px;
+    }
+
+    .enrollment-row-actions form {
+        margin: 0;
+    }
+
+    .enrollment-btn-edit,
+    .enrollment-btn-delete {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 7px 12px;
+        border-radius: 7px;
+        font-size: 12px;
+        font-weight: 700;
+        text-decoration: none;
+        border: none;
+        transition: .2s;
+    }
+
+    .enrollment-btn-edit {
+        background: #fbbf24;
+        color: #173b35;
+    }
+
+    .enrollment-btn-edit:hover {
+        background: #f59e0b;
+        color: #173b35;
+    }
+
+    .enrollment-btn-delete {
+        background: #dc3545;
+        color: white;
+    }
+
+    .enrollment-btn-delete:hover {
+        background: #bb2d3b;
+        color: white;
+    }
+
     @media (max-width: 520px) {
         .enrollment-header {
             padding: 20px;
@@ -139,6 +193,18 @@
             </div>
         @endif
 
+        {{-- Notifikasi kesalahan --}}
+        @if ($errors->any())
+            <div class="enrollment-alert-error">
+                <strong>Terjadi kesalahan!</strong>
+                <ul class="mb-0 mt-2">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
         <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
 
             <div>
@@ -169,7 +235,9 @@
         </div>
 
         <div class="table-responsive">
+
             <table class="table table-bordered table-hover enrollment-table align-middle">
+
                 <thead>
                     <tr>
                         <th width="55">No</th>
@@ -180,12 +248,16 @@
                         <th>Tanggal Mulai</th>
                         <th>Tanggal Daftar</th>
                         <th>Status</th>
+                        <th width="160">Aksi</th>
                     </tr>
                 </thead>
 
                 <tbody>
+
                     @forelse ($enrollments as $enrollment)
+
                         <tr>
+
                             <td>{{ $loop->iteration }}</td>
 
                             <td class="fw-semibold">
@@ -217,24 +289,75 @@
                             </td>
 
                             <td>
+
                                 @if ($enrollment->status === 'confirmed')
-                                    <span class="badge bg-success">Dikonfirmasi</span>
+
+                                    <span class="badge bg-success">
+                                        Dikonfirmasi
+                                    </span>
+
                                 @elseif ($enrollment->status === 'pending')
-                                    <span class="badge bg-warning text-dark">Menunggu</span>
+
+                                    <span class="badge bg-warning text-dark">
+                                        Menunggu
+                                    </span>
+
                                 @else
-                                    <span class="badge bg-secondary">Dibatalkan</span>
+
+                                    <span class="badge bg-secondary">
+                                        Dibatalkan
+                                    </span>
+
                                 @endif
+
                             </td>
+
+                            {{-- Tombol aksi --}}
+                            <td>
+
+                                <div class="enrollment-row-actions">
+
+                                    {{-- Tombol edit --}}
+                                    <a href="{{ route('admin.enrollments.edit', $enrollment->id) }}"
+                                       class="enrollment-btn-edit">
+                                        Edit
+                                    </a>
+
+                                    {{-- Tombol hapus --}}
+                                    <form action="{{ route('admin.enrollments.destroy', $enrollment->id) }}"
+                                          method="POST"
+                                          onsubmit="return confirm('Apakah Anda yakin ingin menghapus pendaftaran ini?')">
+
+                                        @csrf
+                                        @method('DELETE')
+
+                                        <button type="submit"
+                                                class="enrollment-btn-delete">
+                                            Hapus
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            </td>
+
                         </tr>
+
                     @empty
+
                         <tr>
-                            <td colspan="8" class="text-center enrollment-empty">
+                            <td colspan="9" class="text-center enrollment-empty">
                                 Belum ada data pendaftaran kursus.
                             </td>
                         </tr>
+
                     @endforelse
+
                 </tbody>
+
             </table>
+
         </div>
 
         <div class="enrollment-total">

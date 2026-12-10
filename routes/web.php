@@ -1,3 +1,4 @@
+
 <?php
 
 use App\Http\Controllers\HomeController;
@@ -5,9 +6,12 @@ use App\Http\Controllers\CourseController;
 use App\Http\Controllers\EnrollmentController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\PasswordController;
+
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ParticipantController;
 use App\Http\Controllers\Admin\UserManagementController;
+use App\Http\Controllers\Admin\ActivityLogController;
+
 use Illuminate\Support\Facades\Route;
 
 
@@ -18,7 +22,6 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [HomeController::class, 'index'])
     ->name('home');
 
-    
 Route::get('/pendaftaran', [EnrollmentController::class, 'create'])
     ->name('enrollments.create');
 
@@ -102,7 +105,6 @@ Route::middleware(['auth', 'staff'])->group(function () {
 
 // ==========================================
 // HALAMAN DAFTAR DAN DETAIL KURSUS PUBLIK
-// DILETAKKAN SETELAH ROUTE CREATE
 // ==========================================
 
 Route::resource('courses', CourseController::class)
@@ -125,6 +127,7 @@ Route::middleware(['auth', 'admin'])->group(function () {
 
 // ==========================================
 // DASHBOARD DAN MANAJEMEN ADMIN
+// KHUSUS ADMIN
 // ==========================================
 
 Route::middleware(['auth', 'admin'])
@@ -132,17 +135,13 @@ Route::middleware(['auth', 'admin'])
     ->name('admin.')
     ->group(function () {
 
-
+        // Dashboard Admin
         Route::get('/dashboard', [DashboardController::class, 'index'])
             ->name('dashboard');
 
-        // Manajemen Peserta
-        Route::get('/participants', [ParticipantController::class, 'index'])
-            ->name('participants.index');
-
-
-        Route::get('/participants/{participant}', [ParticipantController::class, 'show'])
-            ->name('participants.show');
+        // Log Aktivitas
+        Route::get('/activity-logs', [ActivityLogController::class, 'index'])
+            ->name('activity-logs.index');
 
         // Manajemen Akun
         Route::resource('users', UserManagementController::class)
@@ -171,7 +170,7 @@ Route::middleware(['auth', 'staff'])
 
 
 // ==========================================
-// DATA PENDAFTARAN DAN TAMBAH ENROLLMENT
+// MANAJEMEN PESERTA DAN ENROLLMENT
 // ADMIN DAN OPERATOR
 // ==========================================
 
@@ -179,6 +178,25 @@ Route::middleware(['auth', 'staff'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
+
+        // ----------------------------------
+        // CRUD PARTICIPANT
+        // ----------------------------------
+
+        Route::resource('participants', ParticipantController::class)
+            ->only([
+                'index',
+                'create',
+                'store',
+                'show',
+                'edit',
+                'update',
+                'destroy'
+            ]);
+
+        // ----------------------------------
+        // CRUD ENROLLMENT
+        // ----------------------------------
 
         // Daftar enrollment
         Route::get('/enrollments', [EnrollmentController::class, 'index'])
@@ -188,7 +206,19 @@ Route::middleware(['auth', 'staff'])
         Route::get('/enrollments/create', [EnrollmentController::class, 'adminCreate'])
             ->name('enrollments.create');
 
-        // Proses menyimpan enrollment
+        // Simpan enrollment
         Route::post('/enrollments', [EnrollmentController::class, 'adminStore'])
             ->name('enrollments.store');
+
+        // Form edit enrollment
+        Route::get('/enrollments/{enrollment}/edit', [EnrollmentController::class, 'adminEdit'])
+            ->name('enrollments.edit');
+
+        // Perbarui enrollment
+        Route::put('/enrollments/{enrollment}', [EnrollmentController::class, 'adminUpdate'])
+            ->name('enrollments.update');
+
+        // Hapus enrollment
+        Route::delete('/enrollments/{enrollment}', [EnrollmentController::class, 'adminDestroy'])
+            ->name('enrollments.destroy');
     });

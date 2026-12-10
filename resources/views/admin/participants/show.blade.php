@@ -1,3 +1,4 @@
+
 @extends('layouts.admin')
 
 @section('title', 'Detail Peserta | KursusKu')
@@ -173,7 +174,7 @@
         color: #16804a;
     }
 
-    .status-rejected {
+    .status-cancelled {
         background: #ffeded;
         color: #c0392b;
     }
@@ -194,6 +195,7 @@
         font-size: 11px;
         font-weight: 800;
         transition: .2s;
+        border: none;
     }
 
     .detail-btn-back {
@@ -201,12 +203,16 @@
         color: #0f766e;
     }
 
-    .detail-btn-back:hover {
+    .detail-btn-edit {
         background: #0f766e;
         color: white;
     }
 
-    @media(max-width: 575px) {
+    .detail-btn:hover {
+        opacity: .85;
+    }
+
+    @media(max-width:575px) {
         .detail-welcome {
             padding: 23px 20px;
         }
@@ -220,6 +226,21 @@
         }
     }
 </style>
+
+@if(session('success'))
+    <div class="alert alert-success alert-dismissible fade show">
+        {{ session('success') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+@endif
+
+@if($errors->any())
+    <div class="alert alert-danger">
+        @foreach($errors->all() as $error)
+            <div>{{ $error }}</div>
+        @endforeach
+    </div>
+@endif
 
 @php
     $initials = collect(explode(' ', trim($participant->name)))
@@ -237,11 +258,16 @@
     </p>
 </div>
 
-{{-- Tombol kembali --}}
-<div class="mb-4">
+{{-- Tombol --}}
+<div class="mb-4 d-flex flex-wrap gap-2">
     <a href="{{ route('admin.participants.index') }}"
-       class="detail-btn detail-btn-back">
+        class="detail-btn detail-btn-back">
         &larr; Kembali ke Daftar Peserta
+    </a>
+
+    <a href="{{ route('admin.participants.edit', $participant->id) }}"
+        class="detail-btn detail-btn-edit">
+        ✎ Edit Data Peserta
     </a>
 </div>
 
@@ -249,15 +275,11 @@
 
     {{-- Informasi Profil --}}
     <div class="col-lg-4">
-
         <div class="detail-card">
 
             <div class="detail-profile">
-
-                {{-- Foto Profil --}}
                 @if($participant->photo)
-                    <img
-                        src="{{ asset('storage/' . $participant->photo) }}"
+                    <img src="{{ asset('storage/' . $participant->photo) }}"
                         alt="Foto {{ $participant->name }}"
                         class="detail-avatar">
                 @else
@@ -266,45 +288,30 @@
                     </div>
                 @endif
 
-                <h3 class="detail-name">
-                    {{ $participant->name }}
-                </h3>
+                <h3 class="detail-name">{{ $participant->name }}</h3>
 
-                <div class="detail-email">
-                    {{ $participant->email }}
-                </div>
+                <div class="detail-email">{{ $participant->email }}</div>
 
-                <span class="detail-badge">
-                    Peserta Terdaftar
-                </span>
-
+                <span class="detail-badge">Peserta Terdaftar</span>
             </div>
 
             <hr>
 
-            <h5 class="detail-card-title">
-                Informasi Pribadi
-            </h5>
+            <h5 class="detail-card-title">Informasi Pribadi</h5>
 
             <div class="detail-info">
                 <span class="detail-label">Nama Lengkap</span>
-                <div class="detail-value">
-                    {{ $participant->name }}
-                </div>
+                <div class="detail-value">{{ $participant->name }}</div>
             </div>
 
             <div class="detail-info">
                 <span class="detail-label">Alamat Email</span>
-                <div class="detail-value">
-                    {{ $participant->email }}
-                </div>
+                <div class="detail-value">{{ $participant->email }}</div>
             </div>
 
             <div class="detail-info">
                 <span class="detail-label">Nomor HP</span>
-                <div class="detail-value">
-                    {{ $participant->phone ?: '-' }}
-                </div>
+                <div class="detail-value">{{ $participant->phone ?: '-' }}</div>
             </div>
 
             <div class="detail-info mb-0">
@@ -325,36 +332,31 @@
         {{-- Statistik --}}
         <div class="row g-3 mb-4">
 
-            <div class="col-4">
+            <div class="col-6 col-md-3">
                 <div class="detail-stat">
-                    <div class="detail-stat-number">
-                        {{ $stats['total'] }}
-                    </div>
-                    <div class="detail-stat-label">
-                        Total Kursus
-                    </div>
+                    <div class="detail-stat-number">{{ $stats['total'] }}</div>
+                    <div class="detail-stat-label">Total Kursus</div>
                 </div>
             </div>
 
-            <div class="col-4">
+            <div class="col-6 col-md-3">
                 <div class="detail-stat">
-                    <div class="detail-stat-number">
-                        {{ $stats['pending'] }}
-                    </div>
-                    <div class="detail-stat-label">
-                        Menunggu
-                    </div>
+                    <div class="detail-stat-number">{{ $stats['pending'] }}</div>
+                    <div class="detail-stat-label">Menunggu</div>
                 </div>
             </div>
 
-            <div class="col-4">
+            <div class="col-6 col-md-3">
                 <div class="detail-stat">
-                    <div class="detail-stat-number">
-                        {{ $stats['confirmed'] }}
-                    </div>
-                    <div class="detail-stat-label">
-                        Dikonfirmasi
-                    </div>
+                    <div class="detail-stat-number">{{ $stats['confirmed'] }}</div>
+                    <div class="detail-stat-label">Dikonfirmasi</div>
+                </div>
+            </div>
+
+            <div class="col-6 col-md-3">
+                <div class="detail-stat">
+                    <div class="detail-stat-number">{{ $stats['cancelled'] }}</div>
+                    <div class="detail-stat-label">Dibatalkan</div>
                 </div>
             </div>
 
@@ -368,7 +370,6 @@
             </h5>
 
             <div class="table-responsive">
-
                 <table class="table detail-table">
 
                     <thead>
@@ -381,9 +382,7 @@
                     </thead>
 
                     <tbody>
-
                         @forelse($participant->enrollments as $index => $enrollment)
-
                             <tr>
                                 <td>{{ $index + 1 }}</td>
 
@@ -401,44 +400,32 @@
 
                                 <td>
                                     @if($enrollment->status === 'pending')
-
                                         <span class="detail-status status-pending">
                                             Menunggu
                                         </span>
-
                                     @elseif($enrollment->status === 'confirmed')
-
                                         <span class="detail-status status-confirmed">
                                             Dikonfirmasi
                                         </span>
-
                                     @else
-
-                                        <span class="detail-status status-rejected">
-                                            Ditolak
+                                        <span class="detail-status status-cancelled">
+                                            Dibatalkan
                                         </span>
-
                                     @endif
                                 </td>
                             </tr>
-
                         @empty
-
                             <tr>
                                 <td colspan="4" class="detail-empty">
                                     <div class="fs-2 mb-2">📚</div>
                                     Peserta ini belum memiliki riwayat pendaftaran kursus.
                                 </td>
                             </tr>
-
                         @endforelse
-
                     </tbody>
 
                 </table>
-
             </div>
-
         </div>
 
     </div>

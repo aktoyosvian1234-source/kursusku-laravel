@@ -304,11 +304,21 @@
         <nav class="admin-nav">
 
             @if ($isAdmin)
+
+                {{-- Log Aktivitas --}}
+                <a href="{{ route('admin.activity-logs.index') }}"
+                   class="{{ request()->routeIs('admin.activity-logs.*') ? 'active' : '' }}">
+                    <span class="nav-icon">◷</span>
+                    Log Aktivitas
+                </a>
+
+                {{-- Manajemen Akun --}}
                 <a href="{{ route('admin.users.index') }}"
                    class="{{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
                     <span class="nav-icon">👥</span>
                     Manajemen Akun
                 </a>
+
             @endif
 
             <a href="{{ route('profile') }}"

@@ -1,44 +1,44 @@
+
 <?php
 
-namespace Tests\Feature;
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
 
-use App\Models\Course;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\TestCase;
-
-class CourseTest extends TestCase
+return new class extends Migration
 {
-    use RefreshDatabase;
-
-    protected function setUp(): void
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
     {
-        parent::setUp();
-        $this->withoutVite();
+        Schema::create('courses', function (Blueprint $table) {
+            $table->id();
+
+            $table->string('code', 20)->unique();
+            $table->string('name', 120);
+            $table->text('description')->nullable();
+
+            $table->unsignedInteger('fee')->default(0);
+            $table->unsignedSmallInteger('quota')->default(20);
+
+            $table->date('start_date');
+
+            $table->enum('status', [
+                'draft',
+                'open',
+                'closed'
+            ])->default('draft');
+
+            $table->timestamps();
+        });
     }
 
-    public function test_halaman_daftar_kursus_bisa_dibuka(): void
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
     {
-        $response = $this->get('/courses');
-
-        $response->assertStatus(200);
+        Schema::dropIfExists('courses');
     }
-
-    public function test_data_kursus_valid_bisa_disimpan(): void
-    {
-        $response = $this->post('/courses', [
-            'name' => 'Laravel Dasar',
-            // isi kolom lain sesuai form kamu
-        ]);
-
-        $response->assertStatus(302);
-        $this->assertDatabaseHas('courses', ['name' => 'Laravel Dasar']);
-    }
-
-    public function test_validasi_menolak_data_kosong(): void
-    {
-        $response = $this->post('/courses', []);
-
-        $response->assertSessionHasErrors();
-        $this->assertDatabaseCount('courses', 0);
-    }
-}
+};

@@ -1,3 +1,4 @@
+
 @extends('layouts.admin')
 
 @section('title', 'Manajemen Peserta | KursusKu')
@@ -39,15 +40,13 @@
         margin: 0;
     }
 
-    /* Tombol kembali ke dashboard */
-    .participant-dashboard-btn {
+    .participant-dashboard-btn,
+    .participant-add-btn {
         display: inline-block;
-        background: #fbbf24;
-        color: #173e37;
-        padding: 11px 18px;
+        padding: 11px 17px;
         border-radius: 10px;
         text-decoration: none;
-        font-size: 12px;
+        font-size: 11px;
         font-weight: 800;
         white-space: nowrap;
         transition: .2s;
@@ -55,9 +54,18 @@
         z-index: 1;
     }
 
-    .participant-dashboard-btn:hover {
-        background: #fcd34d;
+    .participant-dashboard-btn {
+        background: #fbbf24;
         color: #173e37;
+    }
+
+    .participant-add-btn {
+        background: white;
+        color: #0f766e;
+    }
+
+    .participant-dashboard-btn:hover,
+    .participant-add-btn:hover {
         transform: translateY(-2px);
     }
 
@@ -125,7 +133,7 @@
     }
 
     .participant-table {
-        min-width: 850px;
+        min-width: 1050px;
         margin-bottom: 0;
     }
 
@@ -190,22 +198,35 @@
         white-space: nowrap;
     }
 
-    .participant-detail-btn {
+    .participant-action {
         display: inline-block;
-        background: #ccfbf1;
-        color: #0f766e;
-        padding: 7px 12px;
+        padding: 7px 10px;
         border-radius: 8px;
         text-decoration: none;
         font-size: 10px;
         font-weight: 800;
-        transition: .2s;
+        border: none;
+        cursor: pointer;
         white-space: nowrap;
     }
 
-    .participant-detail-btn:hover {
-        background: #0f766e;
-        color: white;
+    .participant-detail-btn {
+        background: #ccfbf1;
+        color: #0f766e;
+    }
+
+    .participant-edit-btn {
+        background: #fff5d6;
+        color: #9a6b00;
+    }
+
+    .participant-delete-btn {
+        background: #ffeded;
+        color: #c0392b;
+    }
+
+    .participant-action:hover {
+        opacity: .8;
     }
 
     .participant-empty {
@@ -224,7 +245,7 @@
         font-size: 11px;
     }
 
-    @media(max-width: 575px) {
+    @media(max-width:575px) {
         .participant-welcome {
             padding: 23px 20px;
         }
@@ -233,14 +254,7 @@
             font-size: 19px;
         }
 
-        .participant-dashboard-btn {
-            align-self: flex-start;
-        }
-
-        .participant-panel {
-            padding: 16px;
-        }
-
+        .participant-panel,
         .participant-stat {
             padding: 16px;
         }
@@ -256,29 +270,48 @@
     }
 </style>
 
-{{-- Sambutan --}}
-<div class="participant-welcome">
+{{-- Notifikasi --}}
+@if(session('success'))
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        {{ session('success') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+@endif
 
+@if(session('error'))
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        {{ session('error') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+@endif
+
+{{-- Header --}}
+<div class="participant-welcome">
     <div class="d-flex flex-column flex-md-row
         justify-content-between align-items-md-center gap-3">
 
         <div>
             <h2>Manajemen Peserta</h2>
-
             <p>
                 Kelola dan pantau seluruh data peserta yang terdaftar
                 dalam sistem KursusKu.
             </p>
         </div>
 
-        {{-- Tombol kembali ke dashboard --}}
-        <a href="{{ route('admin.dashboard') }}"
-            class="participant-dashboard-btn">
-            &larr; Kembali ke Dashboard
-        </a>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ auth()->user()->role === 'admin'
+                ? route('admin.dashboard')
+                : route('operator.dashboard') }}"
+                class="participant-dashboard-btn">
+                &larr; Dashboard
+            </a>
 
+            <a href="{{ route('admin.participants.create') }}"
+                class="participant-add-btn">
+                + Tambah Peserta
+            </a>
+        </div>
     </div>
-
 </div>
 
 {{-- Statistik --}}
@@ -286,74 +319,43 @@
 
     <div class="col-12 col-md-4">
         <div class="participant-stat">
-
             <div class="d-flex justify-content-between align-items-center">
                 <span class="participant-stat-label">Total Peserta</span>
-
                 <div class="participant-stat-icon"
-                    style="background:#ccfbf1;color:#0f766e;">
-                    👥
-                </div>
+                    style="background:#ccfbf1;color:#0f766e;">👥</div>
             </div>
-
             <div class="participant-stat-value">
                 {{ number_format($stats['total']) }}
             </div>
-
-            <small class="text-muted">
-                Seluruh peserta terdaftar
-            </small>
-
+            <small class="text-muted">Seluruh peserta terdaftar</small>
         </div>
     </div>
 
     <div class="col-12 col-md-4">
         <div class="participant-stat">
-
             <div class="d-flex justify-content-between align-items-center">
-                <span class="participant-stat-label">
-                    Sudah Mengikuti Kursus
-                </span>
-
+                <span class="participant-stat-label">Sudah Mengikuti Kursus</span>
                 <div class="participant-stat-icon"
-                    style="background:#fff5d6;color:#a87908;">
-                    ✓
-                </div>
+                    style="background:#fff5d6;color:#a87908;">✓</div>
             </div>
-
             <div class="participant-stat-value">
                 {{ number_format($stats['with_enrollments']) }}
             </div>
-
-            <small class="text-muted">
-                Memiliki riwayat pendaftaran
-            </small>
-
+            <small class="text-muted">Memiliki riwayat pendaftaran</small>
         </div>
     </div>
 
     <div class="col-12 col-md-4">
         <div class="participant-stat">
-
             <div class="d-flex justify-content-between align-items-center">
-                <span class="participant-stat-label">
-                    Belum Mengikuti Kursus
-                </span>
-
+                <span class="participant-stat-label">Belum Mengikuti Kursus</span>
                 <div class="participant-stat-icon"
-                    style="background:#e8f0ff;color:#4169a8;">
-                    ○
-                </div>
+                    style="background:#e8f0ff;color:#4169a8;">○</div>
             </div>
-
             <div class="participant-stat-value">
                 {{ number_format($stats['without_enrollments']) }}
             </div>
-
-            <small class="text-muted">
-                Belum memiliki pendaftaran
-            </small>
-
+            <small class="text-muted">Belum memiliki pendaftaran</small>
         </div>
     </div>
 
@@ -366,19 +368,14 @@
         justify-content-between align-items-md-center gap-3 mb-4">
 
         <div>
-            <div class="participant-panel-title">
-                Daftar Seluruh Peserta
-            </div>
-
+            <div class="participant-panel-title">Daftar Seluruh Peserta</div>
             <div class="participant-panel-subtitle">
                 Informasi peserta yang tersimpan dalam database
             </div>
         </div>
 
-        {{-- Form pencarian --}}
         <form action="{{ route('admin.participants.index') }}"
-            method="GET"
-            class="d-flex gap-2">
+            method="GET" class="d-flex flex-wrap gap-2">
 
             <input type="text"
                 name="search"
@@ -386,8 +383,7 @@
                 placeholder="Cari nama, email, atau HP..."
                 value="{{ $search }}">
 
-            <button type="submit"
-                class="btn"
+            <button type="submit" class="btn"
                 style="background:#0f766e;color:white;
                 border-radius:10px;font-size:12px;padding:9px 15px;">
                 Cari
@@ -400,15 +396,11 @@
                     Reset
                 </a>
             @endif
-
         </form>
-
     </div>
 
     <div class="table-responsive">
-
         <table class="table participant-table">
-
             <thead>
                 <tr>
                     <th>Foto</th>
@@ -421,96 +413,95 @@
             </thead>
 
             <tbody>
-
                 @forelse($participants as $participant)
-
                     <tr>
-
-                        {{-- Foto Peserta --}}
                         <td>
                             @if($participant->photo)
-
-                                <img
-                                    src="{{ asset('storage/' . $participant->photo) }}"
+                                <img src="{{ asset('storage/' . $participant->photo) }}"
                                     alt="Foto {{ $participant->name }}"
                                     class="participant-avatar">
-
                             @else
-
                                 <div class="participant-avatar">
                                     {{ strtoupper(substr($participant->name, 0, 1)) }}
                                 </div>
-
                             @endif
                         </td>
 
-                        {{-- Identitas Peserta --}}
                         <td>
-                            <div>
-                                <div class="participant-name">
-                                    {{ $participant->name }}
-                                </div>
-
-                                <div class="participant-email">
-                                    {{ $participant->email }}
-                                </div>
+                            <div class="participant-name">
+                                {{ $participant->name }}
+                            </div>
+                            <div class="participant-email">
+                                {{ $participant->email }}
                             </div>
                         </td>
 
-                        {{-- Nomor HP --}}
-                        <td>
-                            {{ $participant->phone ?: '-' }}
-                        </td>
+                        <td>{{ $participant->phone ?: '-' }}</td>
 
-                        {{-- Total kursus --}}
                         <td>
                             <span class="participant-count">
                                 {{ $participant->enrollments_count }} Kursus
                             </span>
                         </td>
 
-                        {{-- Tanggal bergabung --}}
                         <td>
                             {{ $participant->created_at
                                 ? $participant->created_at->format('d M Y')
                                 : '-' }}
                         </td>
 
-                        {{-- Aksi --}}
                         <td>
-                            <a href="{{ route('admin.participants.show', $participant->id) }}"
-                                class="participant-detail-btn">
-                                Detail →
-                            </a>
+                            <div class="d-flex flex-wrap gap-1">
+                                <a href="{{ route('admin.participants.show', $participant->id) }}"
+                                    class="participant-action participant-detail-btn">
+                                    Detail
+                                </a>
+
+                                <a href="{{ route('admin.participants.edit', $participant->id) }}"
+                                    class="participant-action participant-edit-btn">
+                                    Edit
+                                </a>
+
+                                @if($participant->enrollments_count == 0)
+                                    <form action="{{ route('admin.participants.destroy', $participant->id) }}"
+                                        method="POST"
+                                        onsubmit="return confirm('Yakin ingin menghapus peserta {{ addslashes($participant->name) }}? Data yang dihapus tidak dapat dikembalikan.')">
+
+                                        @csrf
+                                        @method('DELETE')
+
+                                        <button type="submit"
+                                            class="participant-action participant-delete-btn">
+                                            Hapus
+                                        </button>
+                                    </form>
+                                @else
+                                    <span class="participant-action"
+                                        style="background:#f1f5f4;color:#82948e;"
+                                        title="Peserta masih memiliki riwayat enrollment">
+                                        Terkunci
+                                    </span>
+                                @endif
+                            </div>
                         </td>
-
                     </tr>
-
                 @empty
-
                     <tr>
                         <td colspan="6" class="participant-empty">
-
                             @if($search)
                                 Peserta dengan kata kunci tersebut tidak ditemukan.
                             @else
                                 Belum ada data peserta yang terdaftar.
                             @endif
-
                         </td>
                     </tr>
-
                 @endforelse
-
             </tbody>
-
         </table>
-
     </div>
 
     {{-- Pagination --}}
     <div class="participant-pagination mt-4">
-
         <div class="d-flex flex-column flex-md-row
             justify-content-between align-items-center gap-3">
 
@@ -521,9 +512,7 @@
             </p>
 
             {{ $participants->links() }}
-
         </div>
-
     </div>
 
 </div>

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Enrollment;
 use App\Models\Participant;
 use App\Models\User;
+use App\Support\ActivityLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -34,6 +35,13 @@ class AuthController extends Controller
         )) {
             $request->session()->regenerate();
 
+            // Mencatat aktivitas login Admin
+            if (Auth::user()->role === 'admin') {
+                ActivityLogger::log(
+                    'login',
+                    'Admin berhasil login ke sistem.'
+                );
+            }
 
             if (Auth::user()->role === 'admin') {
                 return redirect()->route('admin.dashboard');
@@ -56,8 +64,7 @@ class AuthController extends Controller
     // Menampilkan profil akun yang sedang login
     public function profile()
     {
-     
-    $user = Auth::user();
+        $user = Auth::user();
         $participant = $user->participant;
 
         $enrollments = $participant
@@ -85,8 +92,6 @@ class AuthController extends Controller
     // Menampilkan formulir edit profil sendiri
     public function editProfile()
     {
-        
-
         $user = Auth::user();
         $participant = $user->participant;
 
@@ -99,8 +104,6 @@ class AuthController extends Controller
     // Memproses perubahan profil sendiri
     public function updateProfile(Request $request)
     {
-
-
         $user = Auth::user();
         $participant = $user->participant;
 
@@ -251,16 +254,12 @@ class AuthController extends Controller
     // Menampilkan halaman ganti password sendiri
     public function changePassword()
     {
-
-
         return view('profile-change-password');
     }
 
     // Memproses perubahan password sendiri
     public function updatePassword(Request $request)
     {
-
-
         $validated = $request->validate([
             'current_password' => [
                 'required',
@@ -294,6 +293,14 @@ class AuthController extends Controller
     // Memproses logout
     public function logout(Request $request)
     {
+        // Mencatat aktivitas logout Admin sebelum sesi dihapus
+        if (Auth::check() && Auth::user()->role === 'admin') {
+            ActivityLogger::log(
+                'logout',
+                'Admin berhasil logout dari sistem.'
+            );
+        }
+
         Auth::logout();
 
         $request->session()->invalidate();

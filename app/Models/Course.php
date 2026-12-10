@@ -12,6 +12,8 @@ class Course extends Model
         'code',
         'name',
         'description',
+        'image',
+        'logo',
         'fee',
         'quota',
         'start_date',

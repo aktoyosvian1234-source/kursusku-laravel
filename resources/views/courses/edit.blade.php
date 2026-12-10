@@ -162,6 +162,100 @@
             cursor: not-allowed;
         }
 
+        /* =====================================
+           FOTO DAN LOGO KURSUS
+        ===================================== */
+
+        .kc-media-section {
+            margin-top: 1.25rem;
+        }
+
+        .kc-media-card {
+            height: 100%;
+            padding: 1rem;
+            border: 1px solid #dce8e3;
+            border-radius: 13px;
+            background: #f9fcfa;
+        }
+
+        .kc-media-preview {
+            width: 100%;
+            height: 190px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            margin-bottom: 1rem;
+            border: 1px dashed #b8cec3;
+            border-radius: 11px;
+            background: #edf5f0;
+        }
+
+        .kc-media-preview.logo-preview {
+            height: 190px;
+        }
+
+        .kc-media-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            padding: 10px;
+        }
+
+        .kc-media-preview.photo-preview img {
+            object-fit: cover;
+            padding: 0;
+        }
+
+        .kc-media-placeholder {
+            color: #789287;
+            font-size: .85rem;
+            text-align: center;
+            padding: 1rem;
+        }
+
+        .kc-media-placeholder span {
+            display: block;
+            font-size: 2rem;
+            margin-bottom: .5rem;
+        }
+
+        .kc-media-title {
+            color: #174c3d;
+            font-weight: 800;
+            margin-bottom: .35rem;
+        }
+
+        .kc-media-description {
+            color: #71847b;
+            font-size: .78rem;
+            line-height: 1.5;
+            margin-bottom: .9rem;
+        }
+
+        .kc-media-input {
+            width: 100%;
+            padding: .65rem;
+            border: 1px solid #d5e3dc;
+            border-radius: 9px;
+            background: #fff;
+            font-size: .83rem;
+        }
+
+        .kc-media-input:focus {
+            outline: none;
+            border-color: #176b60;
+            box-shadow: 0 0 0 3px rgba(23,107,96,.1);
+        }
+
+        .kc-media-current {
+            display: block;
+            color: #547466;
+            font-size: .75rem;
+            margin-top: .65rem;
+            line-height: 1.6;
+        }
+
         @media (max-width: 991.98px) {
             .kc-edit-sticky {
                 position: static;
@@ -192,6 +286,10 @@
 
             .kc-saved-facts > div {
                 padding: 10px;
+            }
+
+            .kc-media-preview {
+                height: 170px;
             }
         }
     </style>
@@ -256,6 +354,7 @@
             <form method="POST"
                   action="{{ route('courses.update', $course) }}"
                   id="courseForm"
+                  enctype="multipart/form-data"
                   novalidate>
 
                 @csrf
@@ -319,10 +418,6 @@
 
                                     @error('name')
                                         <div class="invalid-feedback">{{ $message }}</div>
-                                    @else
-                                        <div class="kc-hint">
-                                            Minimal 3 dan maksimal 120 karakter.
-                                        </div>
                                     @enderror
                                 </div>
 
@@ -538,6 +633,142 @@
                             </div>
                         </section>
 
+                        {{-- 4. FOTO DAN LOGO KURSUS --}}
+                        <section class="kc-card kc-card-top kc-section kc-edit-section kc-media-section">
+
+                            <div class="kc-head">
+                                <div class="kc-num">4</div>
+
+                                <div>
+                                    <h2>Foto &amp; Logo Kursus</h2>
+                                    <p>Kelola gambar sampul dan identitas visual kursus.</p>
+                                </div>
+                            </div>
+
+                            <div class="row g-4">
+
+                                {{-- FOTO KURSUS --}}
+                                <div class="col-md-6">
+                                    <div class="kc-media-card">
+
+                                        <div class="kc-media-title">
+                                            Foto Kursus
+                                        </div>
+
+                                        <div class="kc-media-description">
+                                            Foto utama yang dapat digunakan sebagai gambar sampul kursus.
+                                        </div>
+
+                                        <div class="kc-media-preview photo-preview">
+
+                                            @if ($course->image)
+                                                <img
+                                                    id="imagePreview"
+                                                    src="{{ asset('storage/' . $course->image) }}"
+                                                    alt="Foto {{ $course->name }}">
+                                            @else
+                                                <div class="kc-media-placeholder" id="imagePlaceholder">
+                                                    <span>🖼️</span>
+                                                    Belum ada foto kursus.
+                                                </div>
+
+                                                <img
+                                                    id="imagePreview"
+                                                    src=""
+                                                    alt="Pratinjau foto kursus"
+                                                    style="display:none;">
+                                            @endif
+
+                                        </div>
+
+                                        <label for="image" class="form-label fw-bold">
+                                            Pilih Foto Baru
+                                        </label>
+
+                                        <input
+                                            type="file"
+                                            id="image"
+                                            name="image"
+                                            class="kc-media-input @error('image') is-invalid @enderror"
+                                            accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+
+                                        @error('image')
+                                            <div class="invalid-feedback d-block">
+                                                {{ $message }}
+                                            </div>
+                                        @enderror
+
+                                        <small class="kc-media-current">
+                                            Format JPG, JPEG, PNG, WEBP. Maksimal 2 MB.
+                                            Foto lama tetap digunakan jika tidak memilih foto baru.
+                                        </small>
+
+                                    </div>
+                                </div>
+
+                                {{-- LOGO KURSUS --}}
+                                <div class="col-md-6">
+                                    <div class="kc-media-card">
+
+                                        <div class="kc-media-title">
+                                            Logo Kursus
+                                        </div>
+
+                                        <div class="kc-media-description">
+                                            Logo khusus sebagai identitas visual masing-masing kursus.
+                                        </div>
+
+                                        <div class="kc-media-preview logo-preview">
+
+                                            @if ($course->logo)
+                                                <img
+                                                    id="logoPreview"
+                                                    src="{{ asset('storage/' . $course->logo) }}"
+                                                    alt="Logo {{ $course->name }}">
+                                            @else
+                                                <div class="kc-media-placeholder" id="logoPlaceholder">
+                                                    <span>🏷️</span>
+                                                    Belum ada logo kursus.
+                                                </div>
+
+                                                <img
+                                                    id="logoPreview"
+                                                    src=""
+                                                    alt="Pratinjau logo kursus"
+                                                    style="display:none;">
+                                            @endif
+
+                                        </div>
+
+                                        <label for="logo" class="form-label fw-bold">
+                                            Pilih Logo Baru
+                                        </label>
+
+                                        <input
+                                            type="file"
+                                            id="logo"
+                                            name="logo"
+                                            class="kc-media-input @error('logo') is-invalid @enderror"
+                                            accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+
+                                        @error('logo')
+                                            <div class="invalid-feedback d-block">
+                                                {{ $message }}
+                                            </div>
+                                        @enderror
+
+                                        <small class="kc-media-current">
+                                            Format JPG, JPEG, PNG, WEBP. Maksimal 1 MB.
+                                            Logo lama tetap digunakan jika tidak memilih logo baru.
+                                        </small>
+
+                                    </div>
+                                </div>
+
+                            </div>
+
+                        </section>
+
                         {{-- TOMBOL AKSI --}}
                         <div class="kc-card kc-actions">
 
@@ -640,7 +871,8 @@
                                     <span aria-hidden="true">&#9432;</span>
                                     <div>
                                         Jika validasi gagal, isian terakhir Anda
-                                        akan dipertahankan.
+                                        akan dipertahankan. File gambar perlu dipilih kembali
+                                        jika validasi gagal.
                                     </div>
                                 </div>
 
@@ -731,6 +963,78 @@
         if (description) {
             description.addEventListener('input', updateDisplay);
         }
+
+        // =====================================
+        // PRATINJAU FOTO DAN LOGO KURSUS
+        // =====================================
+
+        function setupImagePreview(inputId, previewId, placeholderId) {
+            const input = get(inputId);
+            const preview = get(previewId);
+            const placeholder = get(placeholderId);
+
+            if (!input || !preview) return;
+
+            let currentPreviewUrl = null;
+
+            input.addEventListener('change', function () {
+                const file = this.files[0];
+
+                if (!file) return;
+
+                const allowedTypes = [
+                    'image/jpeg',
+                    'image/png',
+                    'image/webp'
+                ];
+
+                if (!allowedTypes.includes(file.type)) {
+                    alert('Format gambar harus JPG, JPEG, PNG, atau WEBP.');
+                    this.value = '';
+                    return;
+                }
+
+                const maxSize = inputId === 'image'
+                    ? 2 * 1024 * 1024
+                    : 1 * 1024 * 1024;
+
+                if (file.size > maxSize) {
+                    alert(
+                        inputId === 'image'
+                            ? 'Ukuran foto maksimal 2 MB.'
+                            : 'Ukuran logo maksimal 1 MB.'
+                    );
+
+                    this.value = '';
+                    return;
+                }
+
+                if (currentPreviewUrl) {
+                    URL.revokeObjectURL(currentPreviewUrl);
+                }
+
+                currentPreviewUrl = URL.createObjectURL(file);
+
+                preview.src = currentPreviewUrl;
+                preview.style.display = 'block';
+
+                if (placeholder) {
+                    placeholder.style.display = 'none';
+                }
+            });
+        }
+
+        setupImagePreview(
+            'image',
+            'imagePreview',
+            'imagePlaceholder'
+        );
+
+        setupImagePreview(
+            'logo',
+            'logoPreview',
+            'logoPlaceholder'
+        );
 
         // Indikator ketika formulir dikirim.
         form.addEventListener('submit', function () {

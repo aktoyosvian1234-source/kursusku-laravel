@@ -6,6 +6,7 @@ use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Participant;
 use App\Models\User;
+use App\Support\ActivityLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -48,12 +49,22 @@ class EnrollmentController extends Controller
         $newPhotoPath = null;
         $oldPhotoPath = null;
 
+        // Variabel untuk pencatatan Audit Log
+        $participantAction = null;
+        $participantId = null;
+        $enrollmentId = null;
+        $courseName = null;
+
         try {
             DB::transaction(function () use (
                 $validated,
                 $request,
                 &$newPhotoPath,
-                &$oldPhotoPath
+                &$oldPhotoPath,
+                &$participantAction,
+                &$participantId,
+                &$enrollmentId,
+                &$courseName
             ) {
                 // Mengunci dan memeriksa kursus
                 $course = Course::whereKey($validated['course_id'])
@@ -65,6 +76,8 @@ class EnrollmentController extends Controller
                         'course_id' => 'Kursus belum dibuka untuk pendaftaran.',
                     ]);
                 }
+
+                $courseName = $course->name;
 
                 // Memeriksa akun berdasarkan email
                 $user = User::where('email', $validated['email'])
@@ -85,8 +98,12 @@ class EnrollmentController extends Controller
                     ->lockForUpdate()
                     ->first();
 
+                // Menentukan aktivitas CREATE atau UPDATE
                 if (!$participant) {
                     $participant = new Participant();
+                    $participantAction = 'CREATE';
+                } else {
+                    $participantAction = 'UPDATE';
                 }
 
                 // Menghubungkan akun peserta jika tersedia
@@ -108,11 +125,13 @@ class EnrollmentController extends Controller
                     ]);
                 }
 
-                // Memperbarui data peserta
+                // Menyimpan data peserta
                 $participant->name = $validated['name'];
                 $participant->email = $validated['email'];
                 $participant->phone = $validated['phone'];
                 $participant->save();
+
+                $participantId = $participant->id;
 
                 // Mencegah pendaftaran kursus yang sama
                 $alreadyRegistered = Enrollment::where(
@@ -157,12 +176,14 @@ class EnrollmentController extends Controller
                 }
 
                 // Menyimpan enrollment baru
-                Enrollment::create([
+                $enrollment = Enrollment::create([
                     'participant_id' => $participant->id,
                     'course_id' => $course->id,
                     'enrolled_at' => now()->toDateString(),
                     'status' => 'pending',
                 ]);
+
+                $enrollmentId = $enrollment->id;
             });
 
         } catch (\Throwable $exception) {
@@ -180,9 +201,98 @@ class EnrollmentController extends Controller
             Storage::disk('public')->delete($oldPhotoPath);
         }
 
+        // Mencatat aktivitas CREATE atau UPDATE Participant
+        ActivityLogger::log(
+            $participantAction,
+            ($participantAction === 'CREATE'
+                ? 'Petugas menambahkan peserta: '
+                : 'Petugas memperbarui data peserta: ') .
+            $validated['name'] . ' (' . $validated['email'] . ').',
+            Participant::class,
+            $participantId
+        );
+
+        // Mencatat aktivitas CREATE Enrollment
+        ActivityLogger::log(
+            'CREATE',
+            'Petugas menambahkan enrollment peserta ' .
+            $validated['name'] . ' pada kursus ' .
+            $courseName . '.',
+            Enrollment::class,
+            $enrollmentId
+        );
+
         return redirect()
             ->route('admin.enrollments.index')
             ->with('success', 'Enrollment peserta berhasil ditambahkan.');
+    }
+
+    // Menampilkan halaman edit enrollment
+    public function adminEdit(Enrollment $enrollment)
+    {
+        $enrollment->load(['participant', 'course']);
+
+        return view('enrollments.admin-edit', compact('enrollment'));
+    }
+
+    // Memperbarui status enrollment
+    public function adminUpdate(Request $request, Enrollment $enrollment)
+    {
+        $validated = $request->validate([
+            'status' => [
+                'required',
+                'in:pending,confirmed,cancelled',
+            ],
+        ], [
+            'status.required' => 'Status pendaftaran wajib dipilih.',
+            'status.in' => 'Status pendaftaran tidak valid.',
+        ]);
+
+        $oldStatus = $enrollment->status;
+
+        $enrollment->update([
+            'status' => $validated['status'],
+        ]);
+
+        ActivityLogger::log(
+            'UPDATE',
+            'Petugas mengubah status enrollment peserta ' .
+            ($enrollment->participant->name ?? '-') .
+            ' pada kursus ' .
+            ($enrollment->course->name ?? '-') .
+            ' dari ' . $oldStatus .
+            ' menjadi ' . $validated['status'] . '.',
+            Enrollment::class,
+            $enrollment->id
+        );
+
+        return redirect()
+            ->route('admin.enrollments.index')
+            ->with('success', 'Status enrollment berhasil diperbarui.');
+    }
+
+    // Menghapus enrollment
+    public function adminDestroy(Enrollment $enrollment)
+    {
+        $participantName = $enrollment->participant->name ?? '-';
+        $courseName = $enrollment->course->name ?? '-';
+        $enrollmentId = $enrollment->id;
+
+        $enrollment->delete();
+
+        ActivityLogger::log(
+            'DELETE',
+            'Petugas menghapus enrollment peserta ' .
+            $participantName .
+            ' dari kursus ' .
+            $courseName . '.',
+            Enrollment::class,
+            $enrollmentId
+        );
+
+        return redirect()
+            ->route('admin.enrollments.index')
+            ->with('success', 'Data enrollment berhasil dihapus.');
     }
 
     // Menampilkan formulir pendaftaran publik

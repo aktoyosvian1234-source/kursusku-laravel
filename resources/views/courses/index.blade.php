@@ -168,37 +168,71 @@
         box-shadow: 0 18px 38px rgba(11,46,43,.13);
     }
 
-    .kc-course-image {
+    /* =========================================
+       LOGO OTOMATIS KURSUS PADA KARTU
+    ========================================= */
+
+    .kc-course-logo {
         height: 180px;
         flex-shrink: 0;
-        position: relative;
-        overflow: hidden;
-        background: linear-gradient(135deg, #0b2e2b, #0f766e);
-    }
-
-    .kc-course-image img {
-        display: block;
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        transition: transform .4s ease;
-    }
-
-    .kc-course:hover .kc-course-image img {
-        transform: scale(1.06);
-    }
-
-    .kc-image-placeholder {
-        width: 100%;
-        height: 100%;
-        display: none;
+        display: flex;
         align-items: center;
         justify-content: center;
-        color: #fbbf24;
-        font-size: 3rem;
+        position: relative;
+        overflow: hidden;
         background:
-            radial-gradient(circle at 80% 20%, rgba(251,191,36,.25), transparent 35%),
-            linear-gradient(135deg, #0b2e2b, #0f766e);
+            radial-gradient(circle at 80% 20%, rgba(255,255,255,.55), transparent 35%),
+            linear-gradient(135deg, var(--logo-bg), #ffffff);
+    }
+
+    .kc-course-logo::before {
+        content: "";
+        position: absolute;
+        width: 190px;
+        height: 190px;
+        border: 1px solid rgba(15,46,43,.08);
+        border-radius: 50%;
+    }
+
+    .kc-course-logo::after {
+        content: "";
+        position: absolute;
+        width: 135px;
+        height: 135px;
+        border: 1px solid rgba(15,46,43,.06);
+        border-radius: 50%;
+    }
+
+    .kc-logo-icon {
+        width: 94px;
+        height: 94px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 25px;
+        background: rgba(255,255,255,.88);
+        border: 1px solid rgba(255,255,255,.95);
+        box-shadow: 0 12px 30px rgba(11,46,43,.10);
+        font-size: 3.5rem;
+        position: relative;
+        z-index: 1;
+        transition: transform .3s ease;
+    }
+
+    .kc-course:hover .kc-logo-icon {
+        transform: scale(1.12) rotate(-4deg);
+    }
+
+    .kc-logo-label {
+        position: absolute;
+        bottom: 13px;
+        left: 15px;
+        font-size: .7rem;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        color: rgba(11,46,43,.65);
+        text-transform: uppercase;
+        z-index: 2;
     }
 
     .kc-course-content {
@@ -446,6 +480,46 @@
     }
 
     /* =========================================
+       LOGO KURSUS PADA TABEL
+    ========================================= */
+
+    .kc-table-course {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 210px;
+    }
+
+    .kc-table-logo {
+        width: 46px;
+        height: 46px;
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        font-size: 1.5rem;
+        border: 1px solid rgba(15,46,43,.06);
+        box-shadow: 0 3px 9px rgba(11,46,43,.06);
+        transition: transform .2s ease;
+    }
+
+    .kc-table tbody tr:hover .kc-table-logo {
+        transform: scale(1.08);
+    }
+
+    .kc-table-course-info {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+    }
+
+    .kc-table-course-info .kc-name {
+        line-height: 1.3;
+    }
+
+    /* =========================================
        EMPTY STATE
     ========================================= */
 
@@ -576,7 +650,7 @@
     ========================================= */
 
     @media (max-width: 576px) {
-        .kc-course-image {
+        .kc-course-logo {
             height: 165px;
         }
 
@@ -604,6 +678,17 @@
             min-width: 49px;
             font-size: .66rem;
         }
+
+        .kc-table-course {
+            min-width: 185px;
+            gap: 9px;
+        }
+
+        .kc-table-logo {
+            width: 40px;
+            height: 40px;
+            font-size: 1.3rem;
+        }
     }
 
     @media (max-width: 380px) {
@@ -629,6 +714,36 @@
     $isOperator = auth()->check() && auth()->user()->role === 'operator';
 
     $canManageCourses = $isAdmin || $isOperator;
+
+    /*
+    |--------------------------------------------------------------------------
+    | LOGO OTOMATIS SETIAP KURSUS
+    |--------------------------------------------------------------------------
+    */
+
+    $courseLogos = [
+        'WEB-101' => ['icon' => '🌐', 'bg' => '#dbeafe', 'label' => 'Web Development'],
+        'PHP-101' => ['icon' => '🐘', 'bg' => '#ede9fe', 'label' => 'PHP Programming'],
+        'LRV-101' => ['icon' => '🚀', 'bg' => '#fee2e2', 'label' => 'Laravel Framework'],
+        'SQL-101' => ['icon' => '🗄️', 'bg' => '#cffafe', 'label' => 'MySQL Database'],
+        'UI-101' => ['icon' => '🎨', 'bg' => '#f3e8ff', 'label' => 'Bootstrap UI'],
+        'JS-101' => ['icon' => '🟨', 'bg' => '#fef9c3', 'label' => 'JavaScript'],
+        'AJAX-101' => ['icon' => '🔄', 'bg' => '#d1fae5', 'label' => 'jQuery & Ajax'],
+        'WEB-102' => ['icon' => '💻', 'bg' => '#dbeafe', 'label' => 'Advanced Web'],
+        'WEB-103' => ['icon' => '🖌️', 'bg' => '#fce7f3', 'label' => 'Web Design'],
+        'PRG-101' => ['icon' => '🐍', 'bg' => '#fef3c7', 'label' => 'Python'],
+        'PRG-102' => ['icon' => '⚙️', 'bg' => '#cffafe', 'label' => 'C++ Programming'],
+        'DB-101' => ['icon' => '💾', 'bg' => '#ccfbf1', 'label' => 'Database'],
+        'DB-102' => ['icon' => '📊', 'bg' => '#e0e7ff', 'label' => 'Advanced Database'],
+        'DS-101' => ['icon' => '🖍️', 'bg' => '#fce7f3', 'label' => 'Graphic Design'],
+        'DS-102' => ['icon' => '🧩', 'bg' => '#f3e8ff', 'label' => 'UI UX Design'],
+        'NET-101' => ['icon' => '🌐', 'bg' => '#e0f2fe', 'label' => 'Computer Network'],
+        'NET-102' => ['icon' => '📡', 'bg' => '#ccfbf1', 'label' => 'Network Administration'],
+        'IT-101' => ['icon' => '📗', 'bg' => '#dcfce7', 'label' => 'Microsoft Excel'],
+        'IT-102' => ['icon' => '📘', 'bg' => '#dbeafe', 'label' => 'Microsoft Word'],
+        'SEC-101' => ['icon' => '🛡️', 'bg' => '#fee2e2', 'label' => 'Information Security'],
+        'AI-101' => ['icon' => '🤖', 'bg' => '#ede9fe', 'label' => 'Artificial Intelligence'],
+    ];
 
     if ($isAdmin) {
         $dashboardRoute = route('admin.dashboard');
@@ -834,7 +949,7 @@
                     </form>
 
 
-                    {{-- FILTER STATUS: PENCARIAN TETAP DIPERTAHANKAN --}}
+                    {{-- FILTER STATUS --}}
                     <div class="kc-group">
 
                         <a href="{{ route('courses.index', ['q' => $q]) }}"
@@ -875,22 +990,28 @@
 
                     @foreach ($courses as $course)
 
+                        @php
+                            $logo = $courseLogos[$course->code] ?? [
+                                'icon' => '🎓',
+                                'bg' => '#e5eeea',
+                                'label' => 'KursusKu Learning',
+                            ];
+                        @endphp
+
                         <div class="col-md-6 col-lg-4 col-xl-3">
 
                             <article class="kc-card kc-card-top kc-course">
 
-                                <div class="kc-course-image">
+                                <div class="kc-course-logo"
+                                     style="--logo-bg: {{ $logo['bg'] }};">
 
-                                    <img
-                                        src="{{ asset('images/courses/' . $course->code . '.webp') }}"
-                                        alt="Gambar {{ $course->name }}"
-                                        loading="lazy"
-                                        onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
-                                    >
-
-                                    <div class="kc-image-placeholder" style="display:none;">
-                                        <span aria-hidden="true">✦</span>
+                                    <div class="kc-logo-icon" aria-hidden="true">
+                                        {{ $logo['icon'] }}
                                     </div>
+
+                                    <span class="kc-logo-label">
+                                        {{ $logo['label'] }}
+                                    </span>
 
                                 </div>
 
@@ -920,7 +1041,7 @@
                                             : 'Pelajari materi dan keterampilan baru melalui kursus ini.' }}
                                     </p>
 
-                                    {{-- INFORMASI KURSUS --}}
+
                                     <div class="kc-course-info">
 
                                         <div>
@@ -950,7 +1071,7 @@
 
                                     </div>
 
-                                    {{-- TOMBOL AKSI --}}
+                                    
                                     <div class="kc-course-actions">
 
                                         <a href="{{ route('courses.show', $course) }}"
@@ -1017,6 +1138,14 @@
 
                                 @foreach ($courses as $course)
 
+                                    @php
+                                        $logo = $courseLogos[$course->code] ?? [
+                                            'icon' => '🎓',
+                                            'bg' => '#e5eeea',
+                                            'label' => 'KursusKu Learning',
+                                        ];
+                                    @endphp
+
                                     <tr>
 
                                         <td class="ps-4">
@@ -1025,18 +1154,36 @@
                                             </span>
                                         </td>
 
+                                        {{-- NAMA KURSUS + LOGO --}}
                                         <td>
 
-                                            <a class="kc-name"
-                                               href="{{ route('courses.show', $course) }}">
-                                                {{ $course->name }}
-                                            </a>
+                                            <div class="kc-table-course">
 
-                                            @if ($course->description)
-                                                <div class="kc-sub">
-                                                    {{ \Illuminate\Support\Str::limit($course->description, 60) }}
+                                                <div class="kc-table-logo"
+                                                     style="background: {{ $logo['bg'] }};"
+                                                     title="{{ $logo['label'] }}"
+                                                     aria-hidden="true">
+
+                                                    {{ $logo['icon'] }}
+
                                                 </div>
-                                            @endif
+
+                                                <div class="kc-table-course-info">
+
+                                                    <a class="kc-name"
+                                                       href="{{ route('courses.show', $course) }}">
+                                                        {{ $course->name }}
+                                                    </a>
+
+                                                    @if ($course->description)
+                                                        <div class="kc-sub">
+                                                            {{ \Illuminate\Support\Str::limit($course->description, 60) }}
+                                                        </div>
+                                                    @endif
+
+                                                </div>
+
+                                            </div>
 
                                         </td>
 
@@ -1132,7 +1279,7 @@
                 </div>
 
 
-                {{-- PAGINATION: PERTAHANKAN QUERY DAN FILTER --}}
+                {{-- PAGINATION --}}
                 <div class="kc-pagination">
                     {{ $courses->appends(request()->query())->onEachSide(1)->links('pagination::bootstrap-5') }}
                 </div>

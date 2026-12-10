@@ -11,9 +11,9 @@
         color: #173e37;
     }
 
+    /* WELCOME */
     .dash-welcome {
-
-    position: relative;
+        position: relative;
         overflow: hidden;
         padding: 30px;
         margin-bottom: 24px;
@@ -79,6 +79,7 @@
         font-weight: 600;
     }
 
+    /* SECTION */
     .dash-section-label {
         color: #82948e;
         font-size: 10px;
@@ -88,6 +89,7 @@
         margin-bottom: 12px;
     }
 
+    /* STATISTICS */
     .dash-stat {
         height: 100%;
         min-height: 145px;
@@ -159,6 +161,7 @@
         margin-top: 8px;
     }
 
+    /* PANEL */
     .dash-panel {
         height: 100%;
         padding: 22px;
@@ -172,7 +175,6 @@
         color: #123b34;
         font-size: 14px;
         font-weight: 800;
-
     }
 
     .dash-panel-subtitle {
@@ -193,6 +195,7 @@
         white-space: nowrap;
     }
 
+    /* OLD MONTHLY CHART */
     .dash-chart {
         height: 220px;
         display: flex;
@@ -218,7 +221,6 @@
         flex-direction: column;
         align-items: center;
         justify-content: end;
-
     }
 
     .dash-chart-value {
@@ -244,6 +246,7 @@
         white-space: nowrap;
     }
 
+    /* STATUS */
     .dash-status-row {
         display: flex;
         align-items: center;
@@ -278,6 +281,7 @@
         margin-right: 9px;
     }
 
+    /* TABLE */
     .dash-table {
         min-width: 620px;
         margin: 0;
@@ -292,15 +296,12 @@
         font-weight: 800;
         letter-spacing: .7px;
         text-transform: uppercase;
-
     }
 
     .dash-table tbody td {
-
-    padding: 15px 12px;
+        padding: 15px 12px;
         color: #61766f;
         font-size: 11px;
-
         vertical-align: middle;
         border-bottom: 1px solid #f0f3f2;
     }
@@ -311,7 +312,6 @@
 
     .dash-participant {
         color: #173e37;
-
         font-size: 11px;
         font-weight: 800;
     }
@@ -335,13 +335,16 @@
     .badge-confirmed {
         color: #15803d;
         background: #dcfce7;
-
     }
 
     .badge-pending {
         color: #a87908;
         background: #fff5d6;
+    }
 
+    .badge-cancelled {
+        color: #64748b;
+        background: #eef2f6;
     }
 
     .dash-link {
@@ -360,9 +363,92 @@
         padding: 35px 10px !important;
         color: #9aa9a4 !important;
         text-align: center;
-
     }
 
+    /* ADVANCED ANALYTICS */
+    .analytics-summary {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 20px;
+    }
+
+    .analytics-mini-card {
+        background: #fff;
+        border: 1px solid #e8efec;
+        border-radius: 16px;
+        padding: 19px;
+        box-shadow: 0 4px 15px rgba(11,47,44,.025);
+    }
+
+    .analytics-mini-label {
+        color: #82948e;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .analytics-mini-value {
+        color: #0b2f2c;
+        font-size: 25px;
+        font-weight: 800;
+        margin-top: 8px;
+    }
+
+    .analytics-filter {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+    }
+
+    .analytics-filter select {
+        border: 1px solid #dce8e3;
+        border-radius: 9px;
+        padding: 9px 12px;
+        color: #173e37;
+        background: #fff;
+        font-size: 11px;
+        font-weight: 700;
+        outline: none;
+    }
+
+    .analytics-filter button {
+        border: 0;
+        border-radius: 9px;
+        padding: 10px 15px;
+        background: #0f766e;
+        color: #fff;
+        font-size: 11px;
+        font-weight: 800;
+        transition: .2s ease;
+    }
+
+    .analytics-filter button:hover {
+        background: #0b2f2c;
+    }
+
+    .analytics-chart-container {
+        position: relative;
+        width: 100%;
+        height: 280px;
+        margin-top: 20px;
+    }
+
+    .analytics-chart-container.doughnut {
+        height: 245px;
+    }
+
+    .analytics-chart-container.horizontal {
+        height: 260px;
+    }
+
+    .analytics-empty {
+        color: #98a7a2;
+        font-size: 11px;
+        text-align: center;
+        padding: 20px;
+    }
+
+    /* RESPONSIVE */
     @media (max-width: 575px) {
         .dash-welcome {
             padding: 23px 20px;
@@ -400,6 +486,36 @@
         .dash-chart-label {
             font-size: 8px;
         }
+
+        .analytics-summary {
+            gap: 9px;
+        }
+
+        .analytics-mini-card {
+            padding: 14px;
+        }
+
+        .analytics-mini-value {
+            font-size: 21px;
+        }
+
+        .analytics-filter {
+            width: 100%;
+            margin-top: 15px;
+        }
+
+        .analytics-filter select {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .analytics-chart-container {
+            height: 230px;
+        }
+
+        .analytics-chart-container.doughnut {
+            height: 220px;
+        }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -412,7 +528,10 @@
 
 <div class="dash-page">
 
-    {{-- Sambutan --}}
+    {{-- ==========================================
+         SAMBUTAN
+    ========================================== --}}
+
     <div class="dash-welcome">
         <div class="dash-welcome-content">
 
@@ -435,7 +554,10 @@
         </div>
     </div>
 
-    {{-- Statistik utama --}}
+    {{-- ==========================================
+         STATISTIK UTAMA
+    ========================================== --}}
+
     <div class="dash-section-label">Ringkasan Sistem</div>
 
     <div class="row g-3 mb-4">
@@ -508,10 +630,12 @@
             </div>
         </div>
 
-        
     </div>
 
-    {{-- Grafik dan status kursus --}}
+    {{-- ==========================================
+         GRAFIK LAMA DAN STATUS KURSUS
+    ========================================== --}}
+
     <div class="dash-section-label">Analisis Aktivitas</div>
 
     <div class="row g-3 mb-4">
@@ -636,7 +760,178 @@
 
     </div>
 
-    {{-- Pendaftaran terbaru --}}
+    {{-- ==========================================
+         ADVANCED ANALYTICS
+    ========================================== --}}
+
+    <div class="dash-section-label">
+        Advanced Analytics
+    </div>
+
+    {{-- Filter periode --}}
+    <div class="dash-panel mb-3">
+
+        <div class="d-flex justify-content-between align-items-start flex-wrap">
+
+            <div>
+                <div class="dash-panel-title">
+                    Analisis Performa KursusKu
+                </div>
+
+                <div class="dash-panel-subtitle">
+                    Pantau perkembangan dan performa pendaftaran.
+                </div>
+            </div>
+
+            <form action="{{ url()->current() }}"
+                method="GET"
+                class="analytics-filter">
+
+                <select name="period">
+                    @foreach ($periodOptions as $key => $label)
+                        <option value="{{ $key }}"
+                            {{ $period === $key ? 'selected' : '' }}>
+                            {{ $label }}
+                        </option>
+                    @endforeach
+                </select>
+
+                <button type="submit">
+                    Terapkan
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    {{-- Ringkasan analitik --}}
+    <div class="analytics-summary">
+
+        <div class="analytics-mini-card">
+            <div class="analytics-mini-label">
+                Total Pendaftaran Periode Ini
+            </div>
+
+            <div class="analytics-mini-value">
+                {{ number_format($analyticsSummary['total']) }}
+            </div>
+
+            <div class="dash-stat-note">
+                Seluruh status pendaftaran
+            </div>
+        </div>
+
+        <div class="analytics-mini-card">
+            <div class="analytics-mini-label">
+                Tingkat Konfirmasi
+            </div>
+
+            <div class="analytics-mini-value">
+                {{ number_format($analyticsSummary['confirmation_rate'], 1) }}%
+            </div>
+
+            <div class="dash-stat-note">
+                {{ number_format($analyticsSummary['confirmed']) }}
+                pendaftaran terkonfirmasi
+            </div>
+        </div>
+
+    </div>
+
+    {{-- Grafik tren dan distribusi status --}}
+    <div class="row g-3 mb-3">
+
+        <div class="col-lg-8">
+            <div class="dash-panel">
+
+                <div class="dash-panel-title">
+                    Tren Pendaftaran
+                </div>
+
+                <div class="dash-panel-subtitle">
+                    Perkembangan jumlah pendaftaran berdasarkan periode
+                </div>
+
+                <div class="analytics-chart-container">
+                    <canvas id="enrollmentTrendChart"></canvas>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="dash-panel">
+
+                <div class="dash-panel-title">
+                    Distribusi Status
+                </div>
+
+                <div class="dash-panel-subtitle">
+                    Perbandingan status pendaftaran
+                </div>
+
+                <div class="analytics-chart-container doughnut">
+                    <canvas id="enrollmentStatusChart"></canvas>
+                </div>
+
+                <div class="mt-3">
+
+                    @foreach ($statusDistribution as $item)
+
+                        <div class="dash-status-row">
+
+                            <span class="dash-status-name">
+                                {{ $item['label'] }}
+                            </span>
+
+                            <span class="dash-status-count">
+                                {{ number_format($item['total']) }}
+                            </span>
+
+                        </div>
+
+                    @endforeach
+
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    {{-- Performa kursus --}}
+    <div class="dash-panel mb-4">
+
+        <div class="dash-panel-title">
+            Top 5 Performa Kursus
+        </div>
+
+        <div class="dash-panel-subtitle">
+            Kursus berdasarkan jumlah pendaftaran pada periode terpilih
+        </div>
+
+        @if ($topCourses->isNotEmpty())
+
+            <div class="analytics-chart-container horizontal">
+                <canvas id="topCoursesChart"></canvas>
+            </div>
+
+        @else
+
+            <div class="analytics-empty">
+                Belum ada data pendaftaran pada periode ini.
+            </div>
+
+        @endif
+
+    </div>
+
+    {{-- ==========================================
+         PENDAFTARAN TERBARU
+    ========================================== --}}
+
     <div class="dash-section-label">Aktivitas Terbaru</div>
 
     <div class="dash-panel">
@@ -705,6 +1000,12 @@
                                         Terkonfirmasi
                                     </span>
 
+                                @elseif ($enrollment->status === 'cancelled')
+
+                                    <span class="dash-badge badge-cancelled">
+                                        Dibatalkan
+                                    </span>
+
                                 @else
 
                                     <span class="dash-badge badge-pending">
@@ -732,8 +1033,246 @@
             </table>
 
         </div>
+
     </div>
 
 </div>
 
 @endsection
+
+
+{{-- ==========================================
+     CHART.JS DAN GRAFIK ANALITIK
+========================================== --}}
+
+@push('admin-scripts')
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    if (typeof Chart === 'undefined') {
+        console.error('Chart.js gagal dimuat.');
+        return;
+    }
+
+    Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
+    Chart.defaults.color = '#82948e';
+
+    // =====================================
+    // 1. GRAFIK TREN PENDAFTARAN
+    // =====================================
+
+    const trendCanvas = document.getElementById('enrollmentTrendChart');
+
+    if (trendCanvas) {
+
+        const trendLabels = @json($analyticsTrend->pluck('label')->values());
+        const trendValues = @json($analyticsTrend->pluck('total')->values());
+
+        const ctx = trendCanvas.getContext('2d');
+
+        const gradient = ctx.createLinearGradient(0, 0, 0, 280);
+        gradient.addColorStop(0, 'rgba(15, 118, 110, 0.25)');
+        gradient.addColorStop(1, 'rgba(15, 118, 110, 0.01)');
+
+        new Chart(trendCanvas, {
+            type: 'line',
+
+            data: {
+                labels: trendLabels,
+
+                datasets: [{
+                    label: 'Pendaftaran',
+                    data: trendValues,
+
+                    borderColor: '#0f766e',
+                    backgroundColor: gradient,
+
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4,
+
+                    pointRadius: 4,
+                    pointHoverRadius: 7,
+                    pointBackgroundColor: '#fbbf24',
+                    pointBorderColor: '#ffffff',
+                    pointBorderWidth: 2
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                interaction: {
+                    intersect: false,
+                    mode: 'index'
+                },
+
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+
+                    tooltip: {
+                        backgroundColor: '#0b2f2c',
+                        padding: 12,
+                        displayColors: false
+                    }
+                },
+
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0
+                        },
+                        grid: {
+                            color: '#edf2f0'
+                        }
+                    },
+
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // =====================================
+    // 2. GRAFIK DONAT STATUS PENDAFTARAN
+    // =====================================
+
+    const statusCanvas = document.getElementById('enrollmentStatusChart');
+
+    if (statusCanvas) {
+
+        const statusLabels = @json($statusDistribution->pluck('label')->values());
+        const statusValues = @json($statusDistribution->pluck('total')->values());
+
+        new Chart(statusCanvas, {
+            type: 'doughnut',
+
+            data: {
+                labels: statusLabels,
+
+                datasets: [{
+                    data: statusValues,
+
+                    backgroundColor: [
+                        '#fbbf24',
+                        '#0f766e',
+                        '#94a3b8'
+                    ],
+
+                    borderWidth: 3,
+                    borderColor: '#ffffff',
+                    hoverOffset: 8
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                cutout: '72%',
+
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+
+                        labels: {
+                            usePointStyle: true,
+                            pointStyle: 'circle',
+                            padding: 15,
+                            font: {
+                                size: 10,
+                                weight: '600'
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // =====================================
+    // 3. GRAFIK PERFORMA KURSUS
+    // =====================================
+
+    const coursesCanvas = document.getElementById('topCoursesChart');
+
+    if (coursesCanvas) {
+
+        const courseLabels = @json($topCourses->pluck('name')->values());
+        const courseValues = @json($topCourses->pluck('total')->values());
+
+        new Chart(coursesCanvas, {
+            type: 'bar',
+
+            data: {
+                labels: courseLabels,
+
+                datasets: [{
+                    label: 'Jumlah Pendaftar',
+                    data: courseValues,
+
+                    backgroundColor: [
+                        '#0f766e',
+                        '#168b80',
+                        '#38a69b',
+                        '#fbbf24',
+                        '#d6a52a'
+                    ],
+
+                    borderRadius: 7,
+                    maxBarThickness: 35
+                }]
+            },
+
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+
+                    tooltip: {
+                        backgroundColor: '#0b2f2c',
+                        padding: 12
+                    }
+                },
+
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0
+                        },
+                        grid: {
+                            color: '#edf2f0'
+                        }
+                    },
+
+                    y: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+});
+</script>
+
+@endpush
